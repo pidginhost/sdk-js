@@ -1,6 +1,6 @@
 # PatchedUDPRouteRequest
 
-Serializer for UDPRoute resources with port validation.
+A Service route owns one public port for its protocol.
 
 ## Properties
 
@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **string** |  | [optional] [default to undefined]
 **namespace** | **string** |  | [optional] [default to undefined]
-**port** | **number** | External port to expose | [optional] [default to undefined]
+**port** | **number** | External port to expose and open on the public IP firewall | [optional] [default to undefined]
 **backend_service_name** | **string** | Name of the backend Kubernetes Service | [optional] [default to undefined]
 **backend_service_port** | **number** | Port of the backend Service | [optional] [default to undefined]
 **backend_namespace** | **string** | Namespace of the backend Service | [optional] [default to 'default']

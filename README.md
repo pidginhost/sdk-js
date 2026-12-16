@@ -1,4 +1,4 @@
-## @pidginhost/sdk@0.18.0
+## @pidginhost/sdk@0.19.0
 
 This generator creates TypeScript/JavaScript client that utilizes [axios](https://github.com/axios/axios). The generated Node module can be used in the following environments:
 
@@ -36,7 +36,7 @@ navigate to the folder of your consuming project and run one of the following co
 _published:_
 
 ```
-npm install @pidginhost/sdk@0.18.0 --save
+npm install @pidginhost/sdk@0.19.0 --save
 ```
 
 _unPublished (not recommended):_
@@ -249,6 +249,7 @@ Class | Method | HTTP request | Description
 *CloudApi* | [**cloudServersDetachIpv6Create**](docs/CloudApi.md#cloudserversdetachipv6create) | **POST** /api/cloud/servers/{id}/detach-ipv6/ | 
 *CloudApi* | [**cloudServersList**](docs/CloudApi.md#cloudserverslist) | **GET** /api/cloud/servers/ | 
 *CloudApi* | [**cloudServersModifyPackageCreate**](docs/CloudApi.md#cloudserversmodifypackagecreate) | **POST** /api/cloud/servers/{id}/modify-package/ | 
+*CloudApi* | [**cloudServersMonitoringEventsList**](docs/CloudApi.md#cloudserversmonitoringeventslist) | **GET** /api/cloud/servers/{id}/monitoring/events/ | 
 *CloudApi* | [**cloudServersMonitoringRetrieve**](docs/CloudApi.md#cloudserversmonitoringretrieve) | **GET** /api/cloud/servers/{id}/monitoring/ | 
 *CloudApi* | [**cloudServersMonitoringUpdate**](docs/CloudApi.md#cloudserversmonitoringupdate) | **PUT** /api/cloud/servers/{id}/monitoring/ | 
 *CloudApi* | [**cloudServersPartialUpdate**](docs/CloudApi.md#cloudserverspartialupdate) | **PATCH** /api/cloud/servers/{id}/ | 
@@ -699,6 +700,9 @@ Class | Method | HTTP request | Description
  - [LBUpgradeRequest](docs/LBUpgradeRequest.md)
  - [LowBalanceSettingsRequest](docs/LowBalanceSettingsRequest.md)
  - [ModeEnum](docs/ModeEnum.md)
+ - [MonitoringEvent](docs/MonitoringEvent.md)
+ - [MonitoringEventKindEnum](docs/MonitoringEventKindEnum.md)
+ - [MonitoringEventStateEnum](docs/MonitoringEventStateEnum.md)
  - [NameserversUpdateRequest](docs/NameserversUpdateRequest.md)
  - [NameserversUpdateResponse](docs/NameserversUpdateResponse.md)
  - [NodeMetricsResponse](docs/NodeMetricsResponse.md)
@@ -744,6 +748,7 @@ Class | Method | HTTP request | Description
  - [PaginatedInvoiceListList](docs/PaginatedInvoiceListList.md)
  - [PaginatedK8sPortForwardList](docs/PaginatedK8sPortForwardList.md)
  - [PaginatedLBFirewallRuleList](docs/PaginatedLBFirewallRuleList.md)
+ - [PaginatedMonitoringEventList](docs/PaginatedMonitoringEventList.md)
  - [PaginatedNodeOperationList](docs/PaginatedNodeOperationList.md)
  - [PaginatedOSImageList](docs/PaginatedOSImageList.md)
  - [PaginatedPoolRemovalJournalList](docs/PaginatedPoolRemovalJournalList.md)
@@ -907,6 +912,7 @@ Class | Method | HTTP request | Description
  - [TicketStatusEnum](docs/TicketStatusEnum.md)
  - [TierEnum](docs/TierEnum.md)
  - [ToggleAutoPaymentResponse](docs/ToggleAutoPaymentResponse.md)
+ - [ToggleCloudVMAccessRequest](docs/ToggleCloudVMAccessRequest.md)
  - [ToggleCloudVMAccessResponse](docs/ToggleCloudVMAccessResponse.md)
  - [ToggleInboundRequest](docs/ToggleInboundRequest.md)
  - [TransferRoDomain](docs/TransferRoDomain.md)

@@ -1994,7 +1994,7 @@ export interface GatewayForward {
     'allowed_sources': any;
     'target': GatewayForwardTarget;
     /**
-     * Always false: the target sees the gateway\'s address.
+     * True: the target sees the client\'s address. False: it sees the gateway\'s address.
      */
     'preserve_client_ip': boolean;
     'enabled': boolean;
@@ -2056,7 +2056,7 @@ export interface GatewayForwardWriteRequest {
      */
     'allowed_sources'?: Array<string>;
     /**
-     * Only false is accepted for now.
+     * Keep the client\'s address. True needs a server whose default route goes through this gateway, and is refused with the reason otherwise. Left out of a new forward, it is true whenever that holds.
      */
     'preserve_client_ip'?: boolean;
     'enabled'?: boolean;
@@ -2744,12 +2744,12 @@ export interface KubeUpgradeResponse {
     'status': string;
 }
 /**
- * * `1.35.10` - 1.35.10 * `1.36.6` - 1.36.6
+ * * `1.35.11` - 1.35.11 * `1.36.7` - 1.36.7
  */
 
 export const KubeVersionEnum = {
-    _13510: '1.35.10',
-    _1366: '1.36.6',
+    _13511: '1.35.11',
+    _1367: '1.36.7',
 } as const;
 
 export type KubeVersionEnum = typeof KubeVersionEnum[keyof typeof KubeVersionEnum];
@@ -2955,6 +2955,42 @@ export const ModeEnum = {
 } as const;
 
 export type ModeEnum = typeof ModeEnum[keyof typeof ModeEnum];
+
+
+export interface MonitoringEvent {
+    'id': number;
+    'kind': MonitoringEventKindEnum;
+    'state': MonitoringEventStateEnum;
+    'created': string;
+    'message': string;
+}
+
+
+/**
+ * * `stopped` - Server stopped * `host_unreachable` - Host unreachable * `cpu` - High CPU * `ram` - High RAM * `net_out` - High outbound traffic
+ */
+
+export const MonitoringEventKindEnum = {
+    Stopped: 'stopped',
+    HostUnreachable: 'host_unreachable',
+    Cpu: 'cpu',
+    Ram: 'ram',
+    NetOut: 'net_out',
+} as const;
+
+export type MonitoringEventKindEnum = typeof MonitoringEventKindEnum[keyof typeof MonitoringEventKindEnum];
+
+
+/**
+ * * `firing` - Firing * `resolved` - Resolved
+ */
+
+export const MonitoringEventStateEnum = {
+    Firing: 'firing',
+    Resolved: 'resolved',
+} as const;
+
+export type MonitoringEventStateEnum = typeof MonitoringEventStateEnum[keyof typeof MonitoringEventStateEnum];
 
 
 export interface NameserversUpdateRequest {
@@ -3315,6 +3351,12 @@ export interface PaginatedLBFirewallRuleList {
     'previous'?: string | null;
     'results': Array<LBFirewallRule>;
 }
+export interface PaginatedMonitoringEventList {
+    'count': number;
+    'next'?: string | null;
+    'previous'?: string | null;
+    'results': Array<MonitoringEvent>;
+}
 export interface PaginatedNodeOperationList {
     'count': number;
     'next'?: string | null;
@@ -3568,7 +3610,7 @@ export interface PatchedGatewayForwardWriteRequest {
      */
     'allowed_sources'?: Array<string>;
     /**
-     * Only false is accepted for now.
+     * Keep the client\'s address. True needs a server whose default route goes through this gateway, and is refused with the reason otherwise. Left out of a new forward, it is true whenever that holds.
      */
     'preserve_client_ip'?: boolean;
     'enabled'?: boolean;
@@ -3741,13 +3783,13 @@ export interface PatchedServerDetailRequest {
     'ssh_pub_key'?: string;
 }
 /**
- * Serializer for TCPRoute resources with port validation.
+ * A Service route owns one public port for its protocol.
  */
 export interface PatchedTCPRouteRequest {
     'name'?: string;
     'namespace'?: string;
     /**
-     * External port to expose (blocked: 22, 6443, 50000, 50001)
+     * External port to expose and open on the public IP firewall
      */
     'port'?: number;
     /**
@@ -3764,13 +3806,13 @@ export interface PatchedTCPRouteRequest {
     'backend_namespace'?: string;
 }
 /**
- * Serializer for UDPRoute resources with port validation.
+ * A Service route owns one public port for its protocol.
  */
 export interface PatchedUDPRouteRequest {
     'name'?: string;
     'namespace'?: string;
     /**
-     * External port to expose
+     * External port to expose and open on the public IP firewall
      */
     'port'?: number;
     /**
@@ -4449,12 +4491,36 @@ export interface ServerMonitoring {
      * Email the account when this server stops unexpectedly or its host stops responding. Free.
      */
     'enabled': boolean;
+    /**
+     * Email when CPU usage stays above this percent for 10 minutes. Null turns it off.
+     */
+    'cpu_percent'?: number | null;
+    /**
+     * Email when memory usage stays above this percent for 10 minutes. Null turns it off.
+     */
+    'ram_percent'?: number | null;
+    /**
+     * Email when outbound traffic stays above this many Mbps for 10 minutes. Null turns it off.
+     */
+    'net_out_mbps'?: number | null;
 }
 export interface ServerMonitoringRequest {
     /**
      * Email the account when this server stops unexpectedly or its host stops responding. Free.
      */
     'enabled': boolean;
+    /**
+     * Email when CPU usage stays above this percent for 10 minutes. Null turns it off.
+     */
+    'cpu_percent'?: number | null;
+    /**
+     * Email when memory usage stays above this percent for 10 minutes. Null turns it off.
+     */
+    'ram_percent'?: number | null;
+    /**
+     * Email when outbound traffic stays above this many Mbps for 10 minutes. Null turns it off.
+     */
+    'net_out_mbps'?: number | null;
 }
 export interface ServerNetworks {
     'public': ServerPublicNetwork;
@@ -4757,14 +4823,14 @@ export interface SuppressionEntry {
 
 
 /**
- * Serializer for TCPRoute resources with port validation.
+ * A Service route owns one public port for its protocol.
  */
 export interface TCPRoute {
     'id': number;
     'name': string;
     'namespace'?: string;
     /**
-     * External port to expose (blocked: 22, 6443, 50000, 50001)
+     * External port to expose and open on the public IP firewall
      */
     'port': number;
     /**
@@ -4785,13 +4851,13 @@ export interface TCPRoute {
     'updated': string;
 }
 /**
- * Serializer for TCPRoute resources with port validation.
+ * A Service route owns one public port for its protocol.
  */
 export interface TCPRouteRequest {
     'name': string;
     'namespace'?: string;
     /**
-     * External port to expose (blocked: 22, 6443, 50000, 50001)
+     * External port to expose and open on the public IP firewall
      */
     'port': number;
     /**
@@ -4970,6 +5036,12 @@ export interface ToggleAutoPaymentResponse {
     'message': string;
     'auto_payment': boolean;
 }
+export interface ToggleCloudVMAccessRequest {
+    /**
+     * The state to set. Without it the current state is flipped.
+     */
+    'enabled'?: boolean;
+}
 export interface ToggleCloudVMAccessResponse {
     'enabled': boolean;
     'message': string;
@@ -4998,14 +5070,14 @@ export interface TransferRoDomainRequest {
     'auth_code': string;
 }
 /**
- * Serializer for UDPRoute resources with port validation.
+ * A Service route owns one public port for its protocol.
  */
 export interface UDPRoute {
     'id': number;
     'name': string;
     'namespace'?: string;
     /**
-     * External port to expose
+     * External port to expose and open on the public IP firewall
      */
     'port': number;
     /**
@@ -5026,13 +5098,13 @@ export interface UDPRoute {
     'updated': string;
 }
 /**
- * Serializer for UDPRoute resources with port validation.
+ * A Service route owns one public port for its protocol.
  */
 export interface UDPRouteRequest {
     'name': string;
     'namespace'?: string;
     /**
-     * External port to expose
+     * External port to expose and open on the public IP firewall
      */
     'port': number;
     /**
@@ -13305,7 +13377,50 @@ export const CloudApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Show whether monitoring alerts are on for this server.
+         * List this server\'s monitoring alerts, newest first.
+         * @param {number} id A unique integer value identifying this virtual machine.
+         * @param {number} [page] A page number within the paginated result set.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cloudServersMonitoringEventsList: async (id: number, page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('cloudServersMonitoringEventsList', 'id', id)
+            const localVarPath = `/api/cloud/servers/{id}/monitoring/events/`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Show whether monitoring alerts are on for this server and its usage alert thresholds.
          * @param {number} id A unique integer value identifying this virtual machine.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -13343,7 +13458,7 @@ export const CloudApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Turn monitoring alerts on or off. Only an active server can change it.
+         * Turn monitoring alerts on or off and set usage alert thresholds. Omitted thresholds stay as they are; turning monitoring off clears them. Only an active server can change it.
          * @param {number} id A unique integer value identifying this virtual machine.
          * @param {ServerMonitoringRequest} serverMonitoringRequest 
          * @param {*} [options] Override http request option.
@@ -16301,7 +16416,20 @@ export const CloudApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Show whether monitoring alerts are on for this server.
+         * List this server\'s monitoring alerts, newest first.
+         * @param {number} id A unique integer value identifying this virtual machine.
+         * @param {number} [page] A page number within the paginated result set.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async cloudServersMonitoringEventsList(id: number, page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PaginatedMonitoringEventList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cloudServersMonitoringEventsList(id, page, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CloudApi.cloudServersMonitoringEventsList']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Show whether monitoring alerts are on for this server and its usage alert thresholds.
          * @param {number} id A unique integer value identifying this virtual machine.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -16313,7 +16441,7 @@ export const CloudApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Turn monitoring alerts on or off. Only an active server can change it.
+         * Turn monitoring alerts on or off and set usage alert thresholds. Omitted thresholds stay as they are; turning monitoring off clears them. Only an active server can change it.
          * @param {number} id A unique integer value identifying this virtual machine.
          * @param {ServerMonitoringRequest} serverMonitoringRequest 
          * @param {*} [options] Override http request option.
@@ -17979,7 +18107,17 @@ export const CloudApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.cloudServersModifyPackageCreate(id, serverProductUpgradeRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Show whether monitoring alerts are on for this server.
+         * List this server\'s monitoring alerts, newest first.
+         * @param {number} id A unique integer value identifying this virtual machine.
+         * @param {number} [page] A page number within the paginated result set.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cloudServersMonitoringEventsList(id: number, page?: number, options?: RawAxiosRequestConfig): AxiosPromise<PaginatedMonitoringEventList> {
+            return localVarFp.cloudServersMonitoringEventsList(id, page, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Show whether monitoring alerts are on for this server and its usage alert thresholds.
          * @param {number} id A unique integer value identifying this virtual machine.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -17988,7 +18126,7 @@ export const CloudApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.cloudServersMonitoringRetrieve(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Turn monitoring alerts on or off. Only an active server can change it.
+         * Turn monitoring alerts on or off and set usage alert thresholds. Omitted thresholds stay as they are; turning monitoring off clears them. Only an active server can change it.
          * @param {number} id A unique integer value identifying this virtual machine.
          * @param {ServerMonitoringRequest} serverMonitoringRequest 
          * @param {*} [options] Override http request option.
@@ -19680,7 +19818,18 @@ export class CloudApi extends BaseAPI {
     }
 
     /**
-     * Show whether monitoring alerts are on for this server.
+     * List this server\'s monitoring alerts, newest first.
+     * @param {number} id A unique integer value identifying this virtual machine.
+     * @param {number} [page] A page number within the paginated result set.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public cloudServersMonitoringEventsList(id: number, page?: number, options?: RawAxiosRequestConfig) {
+        return CloudApiFp(this.configuration).cloudServersMonitoringEventsList(id, page, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Show whether monitoring alerts are on for this server and its usage alert thresholds.
      * @param {number} id A unique integer value identifying this virtual machine.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -19690,7 +19839,7 @@ export class CloudApi extends BaseAPI {
     }
 
     /**
-     * Turn monitoring alerts on or off. Only an active server can change it.
+     * Turn monitoring alerts on or off and set usage alert thresholds. Omitted thresholds stay as they are; turning monitoring off clears them. Only an active server can change it.
      * @param {number} id A unique integer value identifying this virtual machine.
      * @param {ServerMonitoringRequest} serverMonitoringRequest 
      * @param {*} [options] Override http request option.
@@ -20567,7 +20716,7 @@ export const DomainApiAxiosParamCreator = function (configuration?: Configuratio
             };
         },
         /**
-         * Update a contact on this domain using a saved DomainRegistrant.
+         * Update a contact from a saved registrant. The current address must confirm email changes.
          * @param {string} domain 
          * @param {ContactsUpdateRequest} contactsUpdateRequest 
          * @param {*} [options] Override http request option.
@@ -21458,7 +21607,7 @@ export const DomainApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Update a contact on this domain using a saved DomainRegistrant.
+         * Update a contact from a saved registrant. The current address must confirm email changes.
          * @param {string} domain 
          * @param {ContactsUpdateRequest} contactsUpdateRequest 
          * @param {*} [options] Override http request option.
@@ -21756,7 +21905,7 @@ export const DomainApiFactory = function (configuration?: Configuration, basePat
             return localVarFp.domainDomainCheckAvailabilityRetrieve(domain, options).then((request) => request(axios, basePath));
         },
         /**
-         * Update a contact on this domain using a saved DomainRegistrant.
+         * Update a contact from a saved registrant. The current address must confirm email changes.
          * @param {string} domain 
          * @param {ContactsUpdateRequest} contactsUpdateRequest 
          * @param {*} [options] Override http request option.
@@ -21992,7 +22141,7 @@ export class DomainApi extends BaseAPI {
     }
 
     /**
-     * Update a contact on this domain using a saved DomainRegistrant.
+     * Update a contact from a saved registrant. The current address must confirm email changes.
      * @param {string} domain 
      * @param {ContactsUpdateRequest} contactsUpdateRequest 
      * @param {*} [options] Override http request option.
@@ -27210,7 +27359,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Create new HTTPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {HTTPRouteRequest} hTTPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -28260,7 +28409,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {K8sPortForwardRequest} k8sPortForwardRequest 
          * @param {*} [options] Override http request option.
@@ -28303,7 +28452,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -28344,7 +28493,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -28387,7 +28536,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {PatchedK8sPortForwardRequest} [patchedK8sPortForwardRequest] 
@@ -28432,7 +28581,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -28474,7 +28623,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {K8sPortForwardRequest} k8sPortForwardRequest 
@@ -29147,7 +29296,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Create new TCPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {TCPRouteRequest} tCPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -29190,7 +29339,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -29231,7 +29380,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -29319,7 +29468,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -29410,10 +29559,11 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
         /**
          * Toggle cloud VM access for this cluster.
          * @param {string} id 
+         * @param {ToggleCloudVMAccessRequest} [toggleCloudVMAccessRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        kubernetesClustersToggleCloudVmAccessCreate: async (id: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        kubernetesClustersToggleCloudVmAccessCreate: async (id: string, toggleCloudVMAccessRequest?: ToggleCloudVMAccessRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('kubernetesClustersToggleCloudVmAccessCreate', 'id', id)
             const localVarPath = `/api/kubernetes/clusters/{id}/toggle-cloud-vm-access/`
@@ -29434,11 +29584,13 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
 
             // authentication cookieAuth required
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(toggleCloudVMAccessRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -29446,7 +29598,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * Create new UDPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {UDPRouteRequest} uDPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -29489,7 +29641,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -29530,7 +29682,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -29618,7 +29770,7 @@ export const KubernetesApiAxiosParamCreator = function (configuration?: Configur
             };
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -29964,7 +30116,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Create new HTTPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {HTTPRouteRequest} hTTPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -30289,7 +30441,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {K8sPortForwardRequest} k8sPortForwardRequest 
          * @param {*} [options] Override http request option.
@@ -30302,7 +30454,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -30315,7 +30467,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -30328,7 +30480,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {PatchedK8sPortForwardRequest} [patchedK8sPortForwardRequest] 
@@ -30342,7 +30494,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -30355,7 +30507,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {K8sPortForwardRequest} k8sPortForwardRequest 
@@ -30561,7 +30713,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Create new TCPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {TCPRouteRequest} tCPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -30574,7 +30726,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -30587,7 +30739,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -30614,7 +30766,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -30643,17 +30795,18 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
         /**
          * Toggle cloud VM access for this cluster.
          * @param {string} id 
+         * @param {ToggleCloudVMAccessRequest} [toggleCloudVMAccessRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async kubernetesClustersToggleCloudVmAccessCreate(id: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ToggleCloudVMAccessResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.kubernetesClustersToggleCloudVmAccessCreate(id, options);
+        async kubernetesClustersToggleCloudVmAccessCreate(id: string, toggleCloudVMAccessRequest?: ToggleCloudVMAccessRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ToggleCloudVMAccessResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.kubernetesClustersToggleCloudVmAccessCreate(id, toggleCloudVMAccessRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['KubernetesApi.kubernetesClustersToggleCloudVmAccessCreate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Create new UDPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {UDPRouteRequest} uDPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -30666,7 +30819,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -30679,7 +30832,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -30706,7 +30859,7 @@ export const KubernetesApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -30874,7 +31027,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersEncryptionRetrieve(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Create new HTTPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {HTTPRouteRequest} hTTPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -31124,7 +31277,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersPoolRemovalJournalsRetrieve(clusterId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {K8sPortForwardRequest} k8sPortForwardRequest 
          * @param {*} [options] Override http request option.
@@ -31134,7 +31287,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersPortForwardsCreate(clusterId, k8sPortForwardRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -31144,7 +31297,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersPortForwardsDestroy(clusterId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -31154,7 +31307,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersPortForwardsList(clusterId, page, options).then((request) => request(axios, basePath));
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {PatchedK8sPortForwardRequest} [patchedK8sPortForwardRequest] 
@@ -31165,7 +31318,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersPortForwardsPartialUpdate(clusterId, id, patchedK8sPortForwardRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -31175,7 +31328,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersPortForwardsRetrieve(clusterId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {K8sPortForwardRequest} k8sPortForwardRequest 
@@ -31336,7 +31489,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersTalosVersionUpgradeCreate(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Create new TCPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {TCPRouteRequest} tCPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -31346,7 +31499,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersTcproutesCreate(clusterId, tCPRouteRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -31356,7 +31509,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersTcproutesDestroy(clusterId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -31377,7 +31530,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersTcproutesPartialUpdate(clusterId, id, patchedTCPRouteRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+         * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -31400,14 +31553,15 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
         /**
          * Toggle cloud VM access for this cluster.
          * @param {string} id 
+         * @param {ToggleCloudVMAccessRequest} [toggleCloudVMAccessRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        kubernetesClustersToggleCloudVmAccessCreate(id: string, options?: RawAxiosRequestConfig): AxiosPromise<ToggleCloudVMAccessResponse> {
-            return localVarFp.kubernetesClustersToggleCloudVmAccessCreate(id, options).then((request) => request(axios, basePath));
+        kubernetesClustersToggleCloudVmAccessCreate(id: string, toggleCloudVMAccessRequest?: ToggleCloudVMAccessRequest, options?: RawAxiosRequestConfig): AxiosPromise<ToggleCloudVMAccessResponse> {
+            return localVarFp.kubernetesClustersToggleCloudVmAccessCreate(id, toggleCloudVMAccessRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Create new UDPRoute
+         * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
          * @param {number} clusterId 
          * @param {UDPRouteRequest} uDPRouteRequest 
          * @param {*} [options] Override http request option.
@@ -31417,7 +31571,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersUdproutesCreate(clusterId, uDPRouteRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -31427,7 +31581,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersUdproutesDestroy(clusterId, id, options).then((request) => request(axios, basePath));
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -31448,7 +31602,7 @@ export const KubernetesApiFactory = function (configuration?: Configuration, bas
             return localVarFp.kubernetesClustersUdproutesPartialUpdate(clusterId, id, patchedUDPRouteRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+         * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
          * @param {number} clusterId 
          * @param {string} id 
          * @param {*} [options] Override http request option.
@@ -31609,7 +31763,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Create new HTTPRoute
+     * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
      * @param {number} clusterId 
      * @param {HTTPRouteRequest} hTTPRouteRequest 
      * @param {*} [options] Override http request option.
@@ -31884,7 +32038,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
      * @param {number} clusterId 
      * @param {K8sPortForwardRequest} k8sPortForwardRequest 
      * @param {*} [options] Override http request option.
@@ -31895,7 +32049,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
@@ -31906,7 +32060,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
      * @param {number} clusterId 
      * @param {number} [page] A page number within the paginated result set.
      * @param {*} [options] Override http request option.
@@ -31917,7 +32071,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {PatchedK8sPortForwardRequest} [patchedK8sPortForwardRequest] 
@@ -31929,7 +32083,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
@@ -31940,7 +32094,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {K8sPortForwardRequest} k8sPortForwardRequest 
@@ -32116,7 +32270,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * Create new TCPRoute
+     * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
      * @param {number} clusterId 
      * @param {TCPRouteRequest} tCPRouteRequest 
      * @param {*} [options] Override http request option.
@@ -32127,7 +32281,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+     * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
@@ -32138,7 +32292,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+     * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
      * @param {number} clusterId 
      * @param {number} [page] A page number within the paginated result set.
      * @param {*} [options] Override http request option.
@@ -32161,7 +32315,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+     * ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
@@ -32186,15 +32340,16 @@ export class KubernetesApi extends BaseAPI {
     /**
      * Toggle cloud VM access for this cluster.
      * @param {string} id 
+     * @param {ToggleCloudVMAccessRequest} [toggleCloudVMAccessRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public kubernetesClustersToggleCloudVmAccessCreate(id: string, options?: RawAxiosRequestConfig) {
-        return KubernetesApiFp(this.configuration).kubernetesClustersToggleCloudVmAccessCreate(id, options).then((request) => request(this.axios, this.basePath));
+    public kubernetesClustersToggleCloudVmAccessCreate(id: string, toggleCloudVMAccessRequest?: ToggleCloudVMAccessRequest, options?: RawAxiosRequestConfig) {
+        return KubernetesApiFp(this.configuration).kubernetesClustersToggleCloudVmAccessCreate(id, toggleCloudVMAccessRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * Create new UDPRoute
+     * Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
      * @param {number} clusterId 
      * @param {UDPRouteRequest} uDPRouteRequest 
      * @param {*} [options] Override http request option.
@@ -32205,7 +32360,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+     * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {*} [options] Override http request option.
@@ -32216,7 +32371,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+     * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
      * @param {number} clusterId 
      * @param {number} [page] A page number within the paginated result set.
      * @param {*} [options] Override http request option.
@@ -32239,7 +32394,7 @@ export class KubernetesApi extends BaseAPI {
     }
 
     /**
-     * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+     * ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
      * @param {number} clusterId 
      * @param {string} id 
      * @param {*} [options] Override http request option.

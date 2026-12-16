@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **public_ports** | [**GatewayPortRange**](GatewayPortRange.md) |  | [readonly] [default to undefined]
 **allowed_sources** | **any** |  | [readonly] [default to undefined]
 **target** | [**GatewayForwardTarget**](GatewayForwardTarget.md) |  | [readonly] [default to undefined]
-**preserve_client_ip** | **boolean** | Always false: the target sees the gateway\&#39;s address. | [readonly] [default to undefined]
+**preserve_client_ip** | **boolean** | True: the target sees the client\&#39;s address. False: it sees the gateway\&#39;s address. | [readonly] [default to undefined]
 **enabled** | **boolean** |  | [readonly] [default to undefined]
 **comment** | **string** |  | [readonly] [default to undefined]
 **changed_revision** | **number** |  | [readonly] [default to undefined]

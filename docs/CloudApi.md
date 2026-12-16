@@ -131,6 +131,7 @@ All URIs are relative to *https://www.pidginhost.com*
 |[**cloudServersDetachIpv6Create**](#cloudserversdetachipv6create) | **POST** /api/cloud/servers/{id}/detach-ipv6/ | |
 |[**cloudServersList**](#cloudserverslist) | **GET** /api/cloud/servers/ | |
 |[**cloudServersModifyPackageCreate**](#cloudserversmodifypackagecreate) | **POST** /api/cloud/servers/{id}/modify-package/ | |
+|[**cloudServersMonitoringEventsList**](#cloudserversmonitoringeventslist) | **GET** /api/cloud/servers/{id}/monitoring/events/ | |
 |[**cloudServersMonitoringRetrieve**](#cloudserversmonitoringretrieve) | **GET** /api/cloud/servers/{id}/monitoring/ | |
 |[**cloudServersMonitoringUpdate**](#cloudserversmonitoringupdate) | **PUT** /api/cloud/servers/{id}/monitoring/ | |
 |[**cloudServersPartialUpdate**](#cloudserverspartialupdate) | **PATCH** /api/cloud/servers/{id}/ | |
@@ -6991,10 +6992,64 @@ const { status, data } = await apiInstance.cloudServersModifyPackageCreate(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **cloudServersMonitoringEventsList**
+> PaginatedMonitoringEventList cloudServersMonitoringEventsList()
+
+List this server\'s monitoring alerts, newest first.
+
+### Example
+
+```typescript
+import {
+    CloudApi,
+    Configuration
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new CloudApi(configuration);
+
+let id: number; //A unique integer value identifying this virtual machine. (default to undefined)
+let page: number; //A page number within the paginated result set. (optional) (default to undefined)
+
+const { status, data } = await apiInstance.cloudServersMonitoringEventsList(
+    id,
+    page
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **id** | [**number**] | A unique integer value identifying this virtual machine. | defaults to undefined|
+| **page** | [**number**] | A page number within the paginated result set. | (optional) defaults to undefined|
+
+
+### Return type
+
+**PaginatedMonitoringEventList**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **cloudServersMonitoringRetrieve**
 > ServerMonitoring cloudServersMonitoringRetrieve()
 
-Show whether monitoring alerts are on for this server.
+Show whether monitoring alerts are on for this server and its usage alert thresholds.
 
 ### Example
 
@@ -7045,7 +7100,7 @@ const { status, data } = await apiInstance.cloudServersMonitoringRetrieve(
 # **cloudServersMonitoringUpdate**
 > ServerMonitoring cloudServersMonitoringUpdate(serverMonitoringRequest)
 
-Turn monitoring alerts on or off. Only an active server can change it.
+Turn monitoring alerts on or off and set usage alert thresholds. Omitted thresholds stay as they are; turning monitoring off clears them. Only an active server can change it.
 
 ### Example
 

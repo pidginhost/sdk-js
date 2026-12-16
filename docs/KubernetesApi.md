@@ -615,7 +615,7 @@ const { status, data } = await apiInstance.kubernetesClustersEncryptionRetrieve(
 # **kubernetesClustersHttproutesCreate**
 > HTTPRoute kubernetesClustersHttproutesCreate(hTTPRouteRequest)
 
-Create new HTTPRoute
+Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
 
 ### Example
 
@@ -1975,7 +1975,7 @@ const { status, data } = await apiInstance.kubernetesClustersPoolRemovalJournals
 # **kubernetesClustersPortForwardsCreate**
 > K8sPortForward kubernetesClustersPortForwardsCreate(k8sPortForwardRequest)
 
-Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
 
 ### Example
 
@@ -2030,7 +2030,7 @@ const { status, data } = await apiInstance.kubernetesClustersPortForwardsCreate(
 # **kubernetesClustersPortForwardsDestroy**
 > kubernetesClustersPortForwardsDestroy()
 
-Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
 
 ### Example
 
@@ -2084,7 +2084,7 @@ void (empty response body)
 # **kubernetesClustersPortForwardsList**
 > PaginatedK8sPortForwardList kubernetesClustersPortForwardsList()
 
-Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
 
 ### Example
 
@@ -2138,7 +2138,7 @@ const { status, data } = await apiInstance.kubernetesClustersPortForwardsList(
 # **kubernetesClustersPortForwardsPartialUpdate**
 > K8sPortForward kubernetesClustersPortForwardsPartialUpdate()
 
-Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
 
 ### Example
 
@@ -2196,7 +2196,7 @@ const { status, data } = await apiInstance.kubernetesClustersPortForwardsPartial
 # **kubernetesClustersPortForwardsRetrieve**
 > K8sPortForward kubernetesClustersPortForwardsRetrieve()
 
-Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
 
 ### Example
 
@@ -2250,7 +2250,7 @@ const { status, data } = await apiInstance.kubernetesClustersPortForwardsRetriev
 # **kubernetesClustersPortForwardsUpdate**
 > K8sPortForward kubernetesClustersPortForwardsUpdate(k8sPortForwardRequest)
 
-Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+Request a TCP or UDP forward to the same port on an IPv4 address in the cluster\'s private /24. Ports 22, 80, 443, 6443, 50000 and 50001 cannot be forwarded.  Choose a destination host other than the load balancer. The worker opens the public firewall port. Manage the generated Gateway route through this port forward.
 
 ### Example
 
@@ -3100,7 +3100,7 @@ const { status, data } = await apiInstance.kubernetesClustersTalosVersionUpgrade
 # **kubernetesClustersTcproutesCreate**
 > TCPRoute kubernetesClustersTcproutesCreate(tCPRouteRequest)
 
-Create new TCPRoute
+Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
 
 ### Example
 
@@ -3155,7 +3155,7 @@ const { status, data } = await apiInstance.kubernetesClustersTcproutesCreate(
 # **kubernetesClustersTcproutesDestroy**
 > kubernetesClustersTcproutesDestroy()
 
-ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
 
 ### Example
 
@@ -3209,7 +3209,7 @@ void (empty response body)
 # **kubernetesClustersTcproutesList**
 > PaginatedTCPRouteList kubernetesClustersTcproutesList()
 
-ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
 
 ### Example
 
@@ -3321,7 +3321,7 @@ const { status, data } = await apiInstance.kubernetesClustersTcproutesPartialUpd
 # **kubernetesClustersTcproutesRetrieve**
 > TCPRoute kubernetesClustersTcproutesRetrieve()
 
-ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports. Reserved ports (22, 6443, 50000, 50001) cannot be exposed.
+ViewSet for managing TCPRoute resources.  TCPRoutes expose TCP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
 
 ### Example
 
@@ -3440,16 +3440,19 @@ Toggle cloud VM access for this cluster.
 ```typescript
 import {
     KubernetesApi,
-    Configuration
+    Configuration,
+    ToggleCloudVMAccessRequest
 } from '@pidginhost/sdk';
 
 const configuration = new Configuration();
 const apiInstance = new KubernetesApi(configuration);
 
 let id: string; // (default to undefined)
+let toggleCloudVMAccessRequest: ToggleCloudVMAccessRequest; // (optional)
 
 const { status, data } = await apiInstance.kubernetesClustersToggleCloudVmAccessCreate(
-    id
+    id,
+    toggleCloudVMAccessRequest
 );
 ```
 
@@ -3457,6 +3460,7 @@ const { status, data } = await apiInstance.kubernetesClustersToggleCloudVmAccess
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **toggleCloudVMAccessRequest** | **ToggleCloudVMAccessRequest**|  | |
 | **id** | [**string**] |  | defaults to undefined|
 
 
@@ -3470,7 +3474,7 @@ const { status, data } = await apiInstance.kubernetesClustersToggleCloudVmAccess
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -3484,7 +3488,7 @@ const { status, data } = await apiInstance.kubernetesClustersToggleCloudVmAccess
 # **kubernetesClustersUdproutesCreate**
 > UDPRoute kubernetesClustersUdproutesCreate(uDPRouteRequest)
 
-Create new UDPRoute
+Create a route to a Service with endpoints reachable on the cluster private network, such as pods on the host network. For ordinary pods, use kubectl or the chart to create a route to an Envoy Gateway Backend at the LoadBalancer Service IP.
 
 ### Example
 
@@ -3539,7 +3543,7 @@ const { status, data } = await apiInstance.kubernetesClustersUdproutesCreate(
 # **kubernetesClustersUdproutesDestroy**
 > kubernetesClustersUdproutesDestroy()
 
-ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
 
 ### Example
 
@@ -3593,7 +3597,7 @@ void (empty response body)
 # **kubernetesClustersUdproutesList**
 > PaginatedUDPRouteList kubernetesClustersUdproutesList()
 
-ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
 
 ### Example
 
@@ -3705,7 +3709,7 @@ const { status, data } = await apiInstance.kubernetesClustersUdproutesPartialUpd
 # **kubernetesClustersUdproutesRetrieve**
 > UDPRoute kubernetesClustersUdproutesRetrieve()
 
-ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports.
+ViewSet for managing UDPRoute resources.  UDPRoutes expose UDP services through the Gateway on specific external ports and open those ports on the load balancer firewall.
 
 ### Example
 
