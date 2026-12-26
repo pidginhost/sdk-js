@@ -618,7 +618,7 @@ const { status, data } = await apiInstance.domainDomainPartialUpdate(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **domainDomainRenewCreate**
-> RenewDomain domainDomainRenewCreate(renewDomainRequest)
+> RenewDomainResponse domainDomainRenewCreate(renewDomainRequest)
 
 Manage your domains
 
@@ -653,7 +653,7 @@ const { status, data } = await apiInstance.domainDomainRenewCreate(
 
 ### Return type
 
-**RenewDomain**
+**RenewDomainResponse**
 
 ### Authorization
 
@@ -724,7 +724,7 @@ const { status, data } = await apiInstance.domainDomainRetrieve(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **domainDomainTransferRoDomainCreate**
-> TransferRoDomain domainDomainTransferRoDomainCreate(transferRoDomainRequest)
+> TransferRoDomainResponse domainDomainTransferRoDomainCreate(transferRoDomainRequest)
 
 Manage your domains
 
@@ -756,7 +756,7 @@ const { status, data } = await apiInstance.domainDomainTransferRoDomainCreate(
 
 ### Return type
 
-**TransferRoDomain**
+**TransferRoDomainResponse**
 
 ### Authorization
 

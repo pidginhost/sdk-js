@@ -1032,7 +1032,7 @@ export interface DNSRecordCreateRequest {
      */
     'txtdata'?: string;
     /**
-     * Unencoded TXT value.
+     * 1 when txtdata is plain text, 0 when it is already in zone file format (TXT).
      */
     'unencoded'?: string;
     /**
@@ -1337,6 +1337,10 @@ export interface DomainCreateRequest {
      */
     'nameservers': string;
     'years'?: number;
+    'contact': DomainRegistrantRequest;
+    'technical': DomainRegistrantRequest;
+    'admin': DomainRegistrantRequest;
+    'billing': DomainRegistrantRequest;
 }
 export interface DomainRegistrant {
     'id': number;
@@ -2488,6 +2492,29 @@ export interface GatewayStatus {
 
 
 /**
+ * A server package priced for one hardware generation.
+ */
+export interface GenerationPackage {
+    'id': number;
+    'slug': string;
+    'name': string;
+    'cpu': number | null;
+    /**
+     * Memory, in GB.
+     */
+    'ram': number | null;
+    /**
+     * Disk size, in GB.
+     */
+    'disk_size': number | null;
+    /**
+     * Included monthly traffic, in TB.
+     */
+    'traffic': number | null;
+    'price': string;
+    'price_per_hour': string;
+}
+/**
  * New routes use HTTP by default. Omit enable_tls on updates to keep the current listener.
  */
 export interface HTTPRoute {
@@ -2965,6 +2992,17 @@ export interface LBReimageStarted {
 export interface LBReimageStatus {
     'operation': LBReimageOperation | null;
     'start': LBReimageStart | null;
+}
+export interface LBUpgradeConflictResponse {
+    'inspection_id'?: string;
+    'convergence'?: string;
+    'level'?: number | null;
+    'actions'?: Array<string>;
+    'blockers'?: Array<string>;
+    'can_execute'?: boolean;
+    'code'?: string;
+    'message'?: string;
+    'extra'?: { [key: string]: any; };
 }
 export interface LBUpgradeDispatchResponse {
     'operation_id': string;
@@ -4172,11 +4210,11 @@ export interface ReinstallResponse {
 export interface RemoveServerResponse {
     'removed': boolean;
 }
-export interface RenewDomain {
-    'years': number;
-}
 export interface RenewDomainRequest {
     'years': number;
+}
+export interface RenewDomainResponse {
+    'status': string;
 }
 export interface RescueEnterQueued {
     'queued': boolean;
@@ -5117,7 +5155,6 @@ export interface TicketCreateRequest {
     'priority'?: TicketCreatePriorityEnum;
     'service_id'?: number | null;
     'message': string;
-    'attachment'?: File;
 }
 
 
@@ -5171,7 +5208,6 @@ export interface TicketReopenResponse {
 }
 export interface TicketReplyRequest {
     'message': string;
-    'attachment'?: File;
 }
 export interface TicketReplyResponse {
     'message': string;
@@ -5220,16 +5256,6 @@ export interface ToggleCloudVMAccessResponse {
 export interface ToggleInboundRequest {
     'enable'?: boolean;
 }
-export interface TransferRoDomain {
-    /**
-     * Domain with tld, ex: example.com
-     */
-    'domain': string;
-    /**
-     * Auth code
-     */
-    'auth_code': string;
-}
 export interface TransferRoDomainRequest {
     /**
      * Domain with tld, ex: example.com
@@ -5239,6 +5265,9 @@ export interface TransferRoDomainRequest {
      * Auth code
      */
     'auth_code': string;
+}
+export interface TransferRoDomainResponse {
+    'success': boolean;
 }
 /**
  * A Service route owns one public port for its protocol.
@@ -7303,7 +7332,7 @@ export const BillingApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * Download invoice PDF. Use ?type=proforma or ?type=fiscal.
+         * Download the invoice as a PDF: the fiscal invoice once it is issued, the proforma before that.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -7797,7 +7826,7 @@ export const BillingApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Download invoice PDF. Use ?type=proforma or ?type=fiscal.
+         * Download the invoice as a PDF: the fiscal invoice once it is issued, the proforma before that.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -7999,7 +8028,7 @@ export const BillingApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.billingInvoicesPayWithFundsCreate(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Download invoice PDF. Use ?type=proforma or ?type=fiscal.
+         * Download the invoice as a PDF: the fiscal invoice once it is issued, the proforma before that.
          * @param {string} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -8177,7 +8206,7 @@ export class BillingApi extends BaseAPI {
     }
 
     /**
-     * Download invoice PDF. Use ?type=proforma or ?type=fiscal.
+     * Download the invoice as a PDF: the fiscal invoice once it is issued, the proforma before that.
      * @param {string} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -12950,7 +12979,7 @@ export const CloudApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * List of available server products
+         * List the packages of every hardware generation with their prices, keyed by generation slug.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -16447,11 +16476,11 @@ export const CloudApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * List of available server products
+         * List the packages of every hardware generation with their prices, keyed by generation slug.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async cloudServerPackagesByGenerationRetrieve(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ServerProduct>> {
+        async cloudServerPackagesByGenerationRetrieve(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: Array<GenerationPackage>; }>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.cloudServerPackagesByGenerationRetrieve(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['CloudApi.cloudServerPackagesByGenerationRetrieve']?.[localVarOperationServerIndex]?.url;
@@ -18196,11 +18225,11 @@ export const CloudApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.cloudPrivateNetworksUpdate(id, privateNetworkUpdateRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * List of available server products
+         * List the packages of every hardware generation with their prices, keyed by generation slug.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        cloudServerPackagesByGenerationRetrieve(options?: RawAxiosRequestConfig): AxiosPromise<ServerProduct> {
+        cloudServerPackagesByGenerationRetrieve(options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: Array<GenerationPackage>; }> {
             return localVarFp.cloudServerPackagesByGenerationRetrieve(options).then((request) => request(axios, basePath));
         },
         /**
@@ -19902,7 +19931,7 @@ export class CloudApi extends BaseAPI {
     }
 
     /**
-     * List of available server products
+     * List the packages of every hardware generation with their prices, keyed by generation slug.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -21966,7 +21995,7 @@ export const DomainApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async domainDomainRenewCreate(domain: string, renewDomainRequest: RenewDomainRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RenewDomain>> {
+        async domainDomainRenewCreate(domain: string, renewDomainRequest: RenewDomainRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RenewDomainResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.domainDomainRenewCreate(domain, renewDomainRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DomainApi.domainDomainRenewCreate']?.[localVarOperationServerIndex]?.url;
@@ -21990,7 +22019,7 @@ export const DomainApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async domainDomainTransferRoDomainCreate(transferRoDomainRequest: TransferRoDomainRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TransferRoDomain>> {
+        async domainDomainTransferRoDomainCreate(transferRoDomainRequest: TransferRoDomainRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TransferRoDomainResponse>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.domainDomainTransferRoDomainCreate(transferRoDomainRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DomainApi.domainDomainTransferRoDomainCreate']?.[localVarOperationServerIndex]?.url;
@@ -22240,7 +22269,7 @@ export const DomainApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        domainDomainRenewCreate(domain: string, renewDomainRequest: RenewDomainRequest, options?: RawAxiosRequestConfig): AxiosPromise<RenewDomain> {
+        domainDomainRenewCreate(domain: string, renewDomainRequest: RenewDomainRequest, options?: RawAxiosRequestConfig): AxiosPromise<RenewDomainResponse> {
             return localVarFp.domainDomainRenewCreate(domain, renewDomainRequest, options).then((request) => request(axios, basePath));
         },
         /**
@@ -22258,7 +22287,7 @@ export const DomainApiFactory = function (configuration?: Configuration, basePat
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        domainDomainTransferRoDomainCreate(transferRoDomainRequest: TransferRoDomainRequest, options?: RawAxiosRequestConfig): AxiosPromise<TransferRoDomain> {
+        domainDomainTransferRoDomainCreate(transferRoDomainRequest: TransferRoDomainRequest, options?: RawAxiosRequestConfig): AxiosPromise<TransferRoDomainResponse> {
             return localVarFp.domainDomainTransferRoDomainCreate(transferRoDomainRequest, options).then((request) => request(axios, basePath));
         },
         /**

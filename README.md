@@ -1,4 +1,4 @@
-## @pidginhost/sdk@0.20.0
+## @pidginhost/sdk@0.21.0
 
 This generator creates TypeScript/JavaScript client that utilizes [axios](https://github.com/axios/axios). The generated Node module can be used in the following environments:
 
@@ -36,7 +36,7 @@ navigate to the folder of your consuming project and run one of the following co
 _published:_
 
 ```
-npm install @pidginhost/sdk@0.20.0 --save
+npm install @pidginhost/sdk@0.21.0 --save
 ```
 
 _unPublished (not recommended):_
@@ -686,6 +686,7 @@ Class | Method | HTTP request | Description
  - [GatewayRouteWriteRequest](docs/GatewayRouteWriteRequest.md)
  - [GatewayStateEnum](docs/GatewayStateEnum.md)
  - [GatewayStatus](docs/GatewayStatus.md)
+ - [GenerationPackage](docs/GenerationPackage.md)
  - [HTTPRoute](docs/HTTPRoute.md)
  - [HTTPRouteRequest](docs/HTTPRouteRequest.md)
  - [HardwareGeneration](docs/HardwareGeneration.md)
@@ -724,6 +725,7 @@ Class | Method | HTTP request | Description
  - [LBReimageStart](docs/LBReimageStart.md)
  - [LBReimageStarted](docs/LBReimageStarted.md)
  - [LBReimageStatus](docs/LBReimageStatus.md)
+ - [LBUpgradeConflictResponse](docs/LBUpgradeConflictResponse.md)
  - [LBUpgradeDispatchResponse](docs/LBUpgradeDispatchResponse.md)
  - [LBUpgradePlanResponse](docs/LBUpgradePlanResponse.md)
  - [LBUpgradeRequest](docs/LBUpgradeRequest.md)
@@ -858,8 +860,8 @@ Class | Method | HTTP request | Description
  - [ReinstallRequest](docs/ReinstallRequest.md)
  - [ReinstallResponse](docs/ReinstallResponse.md)
  - [RemoveServerResponse](docs/RemoveServerResponse.md)
- - [RenewDomain](docs/RenewDomain.md)
  - [RenewDomainRequest](docs/RenewDomainRequest.md)
+ - [RenewDomainResponse](docs/RenewDomainResponse.md)
  - [RescueEnterQueued](docs/RescueEnterQueued.md)
  - [RescueExitQueued](docs/RescueExitQueued.md)
  - [ResourceBilling](docs/ResourceBilling.md)
@@ -964,8 +966,8 @@ Class | Method | HTTP request | Description
  - [ToggleCloudVMAccessRequest](docs/ToggleCloudVMAccessRequest.md)
  - [ToggleCloudVMAccessResponse](docs/ToggleCloudVMAccessResponse.md)
  - [ToggleInboundRequest](docs/ToggleInboundRequest.md)
- - [TransferRoDomain](docs/TransferRoDomain.md)
  - [TransferRoDomainRequest](docs/TransferRoDomainRequest.md)
+ - [TransferRoDomainResponse](docs/TransferRoDomainResponse.md)
  - [UDPRoute](docs/UDPRoute.md)
  - [UDPRouteRequest](docs/UDPRouteRequest.md)
  - [VersionEnum](docs/VersionEnum.md)

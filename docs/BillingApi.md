@@ -429,7 +429,7 @@ const { status, data } = await apiInstance.billingInvoicesPayWithFundsCreate(
 # **billingInvoicesPdfRetrieve**
 > File billingInvoicesPdfRetrieve()
 
-Download invoice PDF. Use ?type=proforma or ?type=fiscal.
+Download the invoice as a PDF: the fiscal invoice once it is issued, the proforma before that.
 
 ### Example
 

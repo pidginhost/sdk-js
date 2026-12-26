@@ -6,7 +6,6 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **message** | **string** |  | [default to undefined]
-**attachment** | **File** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -15,7 +14,6 @@ import { TicketReplyRequest } from '@pidginhost/sdk';
 
 const instance: TicketReplyRequest = {
     message,
-    attachment,
 };
 ```
 

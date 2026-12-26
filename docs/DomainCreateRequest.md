@@ -8,6 +8,10 @@ Name | Type | Description | Notes
 **domain** | **string** | Domain with tld, ex: example.com | [default to undefined]
 **nameservers** | **string** | List of 2-5 name-servers separated by comma. | [default to undefined]
 **years** | **number** |  | [optional] [default to 1]
+**contact** | [**DomainRegistrantRequest**](DomainRegistrantRequest.md) |  | [default to undefined]
+**technical** | [**DomainRegistrantRequest**](DomainRegistrantRequest.md) |  | [default to undefined]
+**admin** | [**DomainRegistrantRequest**](DomainRegistrantRequest.md) |  | [default to undefined]
+**billing** | [**DomainRegistrantRequest**](DomainRegistrantRequest.md) |  | [default to undefined]
 
 ## Example
 
@@ -18,6 +22,10 @@ const instance: DomainCreateRequest = {
     domain,
     nameservers,
     years,
+    contact,
+    technical,
+    admin,
+    billing,
 };
 ```
 

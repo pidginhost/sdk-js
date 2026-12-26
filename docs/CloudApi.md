@@ -6218,9 +6218,9 @@ const { status, data } = await apiInstance.cloudPrivateNetworksUpdate(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **cloudServerPackagesByGenerationRetrieve**
-> ServerProduct cloudServerPackagesByGenerationRetrieve()
+> { [key: string]: Array<GenerationPackage>; } cloudServerPackagesByGenerationRetrieve()
 
-List of available server products
+List the packages of every hardware generation with their prices, keyed by generation slug.
 
 ### Example
 
@@ -6242,7 +6242,7 @@ This endpoint does not have any parameters.
 
 ### Return type
 
-**ServerProduct**
+**{ [key: string]: Array<GenerationPackage>; }**
 
 ### Authorization
 

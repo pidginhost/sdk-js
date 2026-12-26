@@ -1,19 +1,19 @@
-# RenewDomain
+# RenewDomainResponse
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**years** | **number** |  | [default to undefined]
+**status** | **string** |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { RenewDomain } from '@pidginhost/sdk';
+import { RenewDomainResponse } from '@pidginhost/sdk';
 
-const instance: RenewDomain = {
-    years,
+const instance: RenewDomainResponse = {
+    status,
 };
 ```
 

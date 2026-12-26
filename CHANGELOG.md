@@ -5,6 +5,28 @@ All notable changes to the PidginHost JavaScript/TypeScript SDK are documented h
 This SDK is auto-generated from the [PidginHost API schema](https://www.pidginhost.com/api/schema/).
 Version bumps reflect schema changes, not hand-written code changes.
 
+## v0.21.0
+
+### Added
+
+- `LBUpgradeConflictResponse` describes the plan returned with HTTP 409 when
+  `KubernetesClustersUpgradeLbCreate` is refused.
+
+### Changed
+
+- **Breaking.** `DomainCreateRequest` requires `contact`, `technical`, `admin`
+  and `billing`, each a `DomainRegistrantRequest`.
+- **Breaking.** `DomainDomainRenewCreate` returns `RenewDomainResponse` with a
+  `status`. `RenewDomain` is gone.
+- **Breaking.** `DomainDomainTransferRoDomainCreate` returns
+  `TransferRoDomainResponse` with `success`. `TransferRoDomain` is gone.
+- **Breaking.** `CloudServerPackagesByGenerationRetrieve` returns lists of
+  `GenerationPackage` keyed by generation slug. It returned one `ServerProduct`.
+- **Breaking.** `TicketCreateRequest` and `TicketReplyRequest` no longer have
+  `attachment`. These calls send JSON, which cannot carry a file.
+- `DomainDomainCreate` now answers with the full domain name and the number of
+  years you ordered. It answered with the name without its extension.
+
 ## v0.20.0
 
 ### Added

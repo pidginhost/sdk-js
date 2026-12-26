@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **exchange** | **string** | Mail exchange host (MX). | [optional] [default to undefined]
 **preference** | **number** | MX preference / priority. | [optional] [default to undefined]
 **txtdata** | **string** | TXT record data. | [optional] [default to undefined]
-**unencoded** | **string** | Unencoded TXT value. | [optional] [default to undefined]
+**unencoded** | **string** | 1 when txtdata is plain text, 0 when it is already in zone file format (TXT). | [optional] [default to undefined]
 **target** | **string** | SRV target host. | [optional] [default to undefined]
 **priority** | **number** | SRV priority. | [optional] [default to undefined]
 **weight** | **number** | SRV weight. | [optional] [default to undefined]

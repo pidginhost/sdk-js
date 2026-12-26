@@ -10,7 +10,6 @@ Name | Type | Description | Notes
 **priority** | [**TicketCreatePriorityEnum**](TicketCreatePriorityEnum.md) |  | [optional] [default to undefined]
 **service_id** | **number** |  | [optional] [default to undefined]
 **message** | **string** |  | [default to undefined]
-**attachment** | **File** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -23,7 +22,6 @@ const instance: TicketCreateRequest = {
     priority,
     service_id,
     message,
-    attachment,
 };
 ```
 

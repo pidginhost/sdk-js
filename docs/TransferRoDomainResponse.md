@@ -1,21 +1,19 @@
-# TransferRoDomain
+# TransferRoDomainResponse
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**domain** | **string** | Domain with tld, ex: example.com | [default to undefined]
-**auth_code** | **string** | Auth code | [default to undefined]
+**success** | **boolean** |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { TransferRoDomain } from '@pidginhost/sdk';
+import { TransferRoDomainResponse } from '@pidginhost/sdk';
 
-const instance: TransferRoDomain = {
-    domain,
-    auth_code,
+const instance: TransferRoDomainResponse = {
+    success,
 };
 ```
 
