@@ -149,7 +149,7 @@ const { status, data } = await apiInstance.supportTicketsCreate(
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
+ - **Content-Type**: application/json, multipart/form-data
  - **Accept**: application/json
 
 
@@ -360,7 +360,7 @@ const { status, data } = await apiInstance.supportTicketsReplyCreate(
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
+ - **Content-Type**: application/json, multipart/form-data
  - **Accept**: application/json
 
 

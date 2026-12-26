@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**server** | **number** | VM resource PK or hostname | [default to undefined]
+**server** | **number** | VM resource PK | [default to undefined]
 
 ## Example
 

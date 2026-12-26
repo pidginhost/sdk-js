@@ -130,6 +130,7 @@ All URIs are relative to *https://www.pidginhost.com*
 |[**cloudServersDetachIpv4Create**](#cloudserversdetachipv4create) | **POST** /api/cloud/servers/{id}/detach-ipv4/ | |
 |[**cloudServersDetachIpv6Create**](#cloudserversdetachipv6create) | **POST** /api/cloud/servers/{id}/detach-ipv6/ | |
 |[**cloudServersList**](#cloudserverslist) | **GET** /api/cloud/servers/ | |
+|[**cloudServersModifyGenerationCreate**](#cloudserversmodifygenerationcreate) | **POST** /api/cloud/servers/{id}/modify-generation/ | |
 |[**cloudServersModifyPackageCreate**](#cloudserversmodifypackagecreate) | **POST** /api/cloud/servers/{id}/modify-package/ | |
 |[**cloudServersMonitoringEventsList**](#cloudserversmonitoringeventslist) | **GET** /api/cloud/servers/{id}/monitoring/events/ | |
 |[**cloudServersMonitoringRetrieve**](#cloudserversmonitoringretrieve) | **GET** /api/cloud/servers/{id}/monitoring/ | |
@@ -267,6 +268,7 @@ const { status, data } = await apiInstance.cloudBucketsCredentialsRevealCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  * Cache-Control - Prevents clients and intermediaries from caching credentials. <br>  |
+|**409** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -318,6 +320,8 @@ const { status, data } = await apiInstance.cloudBucketsCredentialsRotateCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  * Cache-Control - Prevents clients and intermediaries from caching credentials. <br>  |
+|**409** |  |  -  |
+|**502** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -629,6 +633,8 @@ const { status, data } = await apiInstance.cloudBucketsVisibilityCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+|**409** |  |  -  |
+|**502** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -6937,6 +6943,61 @@ const { status, data } = await apiInstance.cloudServersList(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **cloudServersModifyGenerationCreate**
+> ServerGenerationResponse cloudServersModifyGenerationCreate(serverGenerationUpgradeRequest)
+
+Move a server from shared to dedicated vCPUs, keeping its package. A running server stays online while it moves, then restarts once. The new price applies after the move. This cannot be reversed.
+
+### Example
+
+```typescript
+import {
+    CloudApi,
+    Configuration,
+    ServerGenerationUpgradeRequest
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new CloudApi(configuration);
+
+let id: number; //A unique integer value identifying this virtual machine. (default to undefined)
+let serverGenerationUpgradeRequest: ServerGenerationUpgradeRequest; //
+
+const { status, data } = await apiInstance.cloudServersModifyGenerationCreate(
+    id,
+    serverGenerationUpgradeRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **serverGenerationUpgradeRequest** | **ServerGenerationUpgradeRequest**|  | |
+| **id** | [**number**] | A unique integer value identifying this virtual machine. | defaults to undefined|
+
+
+### Return type
+
+**ServerGenerationResponse**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **cloudServersModifyPackageCreate**
 > ServerUpgradeResponse cloudServersModifyPackageCreate(serverProductUpgradeRequest)
 
@@ -8149,13 +8210,14 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json
 
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**204** | No response body |  -  |
+|**409** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -8536,6 +8598,7 @@ const { status, data } = await apiInstance.cloudVolumesAttachCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+|**409** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -8580,13 +8643,14 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json
 
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**204** | No response body |  -  |
+|**409** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -8638,6 +8702,7 @@ const { status, data } = await apiInstance.cloudVolumesDetachCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+|**409** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

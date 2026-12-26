@@ -1,12 +1,16 @@
 # HostingService
 
-Read-only serializer for shared/cPanel hosting services.
+Read-only serializer for web and static hosting services.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **billing** | [**ResourceBilling**](ResourceBilling.md) |  | [readonly] [default to undefined]
+**type** | **string** |  | [readonly] [default to undefined]
+**panel** | **string** |  | [readonly] [default to undefined]
+**operations** | **Array&lt;string&gt;** |  | [readonly] [default to undefined]
+**hosting** | [**ServiceHostingStatus**](ServiceHostingStatus.md) |  | [optional] [default to undefined]
 **id** | **number** |  | [readonly] [default to undefined]
 **hostname** | **string** |  | [readonly] [default to undefined]
 **status** | [**ServiceStatusEnum**](ServiceStatusEnum.md) |  | [readonly] [default to undefined]
@@ -25,6 +29,10 @@ import { HostingService } from '@pidginhost/sdk';
 
 const instance: HostingService = {
     billing,
+    type,
+    panel,
+    operations,
+    hosting,
     id,
     hostname,
     status,

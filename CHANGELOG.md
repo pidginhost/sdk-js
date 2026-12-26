@@ -5,6 +5,38 @@ All notable changes to the PidginHost JavaScript/TypeScript SDK are documented h
 This SDK is auto-generated from the [PidginHost API schema](https://www.pidginhost.com/api/schema/).
 Version bumps reflect schema changes, not hand-written code changes.
 
+## v0.20.0
+
+### Added
+
+- **Static sites.** `HostingHostingSitesList`, `Create`, `Retrieve`,
+  `PartialUpdate` and `Destroy` manage the sites of a static hosting service
+  (`StaticSite`). `HostingHostingSitesNames*` manage extra domain names,
+  `HostingHostingSitesTokens*` manage deploy tokens,
+  `HostingHostingSitesDeploys*` and `HostingHostingSitesInventoryCreate`
+  publish files, and `HostingHostingSitesReleases*` list, activate and delete
+  releases.
+- **Dedicated vCPUs.** `CloudServersModifyGenerationCreate` moves a server from
+  shared to dedicated vCPUs and keeps its package.
+- `HostingService` gained `type`, `panel`, `operations` and an optional
+  `hosting` status. `HostingHostingList` takes a `type` filter: `web` (the
+  default), `static` or `all`.
+- `DeactivateFreeDNSResponse` gained an optional `warning`.
+- Support tickets and replies are also documented as `multipart/form-data`.
+
+### Changed
+
+- The hosting service `id` is an integer in `HostingHostingRetrieve`,
+  `HostingHostingChangePasswordCreate`, `HostingHostingUpgradeOptionsRetrieve`
+  and `HostingHostingUsageRetrieve`. It was a string.
+- `nameservers` is required to register a domain (`DomainCreateRequest`), and
+  `address` is required in `AddressRequest`, up to 100 characters.
+- New HTTP routes use plain HTTP unless you set `enable_tls` to true. HTTPS
+  needs a Gateway listener named `https` with your own certificate.
+- A server `hostname` is limited to 200 characters on create.
+- More operations document the HTTP 409, 502 and 503 answers they give while a
+  bucket, volume, dedicated server or hosting service is busy.
+
 ## v0.19.0
 
 ### Added

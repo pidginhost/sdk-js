@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **message** | **string** |  | [default to undefined]
+**warning** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -14,6 +15,7 @@ import { DeactivateFreeDNSResponse } from '@pidginhost/sdk';
 
 const instance: DeactivateFreeDNSResponse = {
     message,
+    warning,
 };
 ```
 

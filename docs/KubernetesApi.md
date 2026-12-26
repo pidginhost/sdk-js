@@ -670,7 +670,7 @@ const { status, data } = await apiInstance.kubernetesClustersHttproutesCreate(
 # **kubernetesClustersHttproutesDestroy**
 > kubernetesClustersHttproutesDestroy()
 
-ViewSet for managing HTTPRoute resources.  HTTPRoutes expose HTTP/HTTPS services through the Gateway with optional automatic TLS certificate issuance.
+Manage HTTP routes through the Gateway.  New routes use HTTP by default. To use HTTPS, first add a listener named https with your own certificate, then set enable_tls to true.
 
 ### Example
 
@@ -724,7 +724,7 @@ void (empty response body)
 # **kubernetesClustersHttproutesList**
 > PaginatedHTTPRouteList kubernetesClustersHttproutesList()
 
-ViewSet for managing HTTPRoute resources.  HTTPRoutes expose HTTP/HTTPS services through the Gateway with optional automatic TLS certificate issuance.
+Manage HTTP routes through the Gateway.  New routes use HTTP by default. To use HTTPS, first add a listener named https with your own certificate, then set enable_tls to true.
 
 ### Example
 
@@ -836,7 +836,7 @@ const { status, data } = await apiInstance.kubernetesClustersHttproutesPartialUp
 # **kubernetesClustersHttproutesRetrieve**
 > HTTPRoute kubernetesClustersHttproutesRetrieve()
 
-ViewSet for managing HTTPRoute resources.  HTTPRoutes expose HTTP/HTTPS services through the Gateway with optional automatic TLS certificate issuance.
+Manage HTTP routes through the Gateway.  New routes use HTTP by default. To use HTTPS, first add a listener named https with your own certificate, then set enable_tls to true.
 
 ### Example
 
@@ -1044,6 +1044,8 @@ const { status, data } = await apiInstance.kubernetesClustersKubeconfigCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+|**400** |  |  -  |
+|**503** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -1095,6 +1097,8 @@ const { status, data } = await apiInstance.kubernetesClustersKubeconfigRetrieve(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+|**400** |  |  -  |
+|**503** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
