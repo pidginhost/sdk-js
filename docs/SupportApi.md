@@ -109,7 +109,7 @@ const { status, data } = await apiInstance.supportTicketsCloseCreate(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **supportTicketsCreate**
-> TicketDetail supportTicketsCreate(ticketCreateRequest)
+> TicketDetail supportTicketsCreate()
 
 Create a new support ticket.
 
@@ -118,17 +118,26 @@ Create a new support ticket.
 ```typescript
 import {
     SupportApi,
-    Configuration,
-    TicketCreateRequest
+    Configuration
 } from '@pidginhost/sdk';
 
 const configuration = new Configuration();
 const apiInstance = new SupportApi(configuration);
 
-let ticketCreateRequest: TicketCreateRequest; //
+let subject: string; // (default to undefined)
+let department: number; // (default to undefined)
+let message: string; // (default to undefined)
+let priority: TicketCreatePriorityEnum; // (optional) (default to undefined)
+let serviceId: number; // (optional) (default to undefined)
+let attachment: File; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.supportTicketsCreate(
-    ticketCreateRequest
+    subject,
+    department,
+    message,
+    priority,
+    serviceId,
+    attachment
 );
 ```
 
@@ -136,7 +145,12 @@ const { status, data } = await apiInstance.supportTicketsCreate(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **ticketCreateRequest** | **TicketCreateRequest**|  | |
+| **subject** | [**string**] |  | defaults to undefined|
+| **department** | [**number**] |  | defaults to undefined|
+| **message** | [**string**] |  | defaults to undefined|
+| **priority** | **TicketCreatePriorityEnum** |  | (optional) defaults to undefined|
+| **serviceId** | [**number**] |  | (optional) defaults to undefined|
+| **attachment** | [**File**] |  | (optional) defaults to undefined|
 
 
 ### Return type
@@ -149,7 +163,7 @@ const { status, data } = await apiInstance.supportTicketsCreate(
 
 ### HTTP request headers
 
- - **Content-Type**: application/json, multipart/form-data
+ - **Content-Type**: multipart/form-data
  - **Accept**: application/json
 
 
@@ -317,7 +331,7 @@ const { status, data } = await apiInstance.supportTicketsReopenCreate(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **supportTicketsReplyCreate**
-> TicketReplyResponse supportTicketsReplyCreate(ticketReplyRequest)
+> TicketReplyResponse supportTicketsReplyCreate()
 
 Reply to a ticket.
 
@@ -326,19 +340,20 @@ Reply to a ticket.
 ```typescript
 import {
     SupportApi,
-    Configuration,
-    TicketReplyRequest
+    Configuration
 } from '@pidginhost/sdk';
 
 const configuration = new Configuration();
 const apiInstance = new SupportApi(configuration);
 
 let id: string; // (default to undefined)
-let ticketReplyRequest: TicketReplyRequest; //
+let message: string; // (default to undefined)
+let attachment: File; // (optional) (default to undefined)
 
 const { status, data } = await apiInstance.supportTicketsReplyCreate(
     id,
-    ticketReplyRequest
+    message,
+    attachment
 );
 ```
 
@@ -346,8 +361,9 @@ const { status, data } = await apiInstance.supportTicketsReplyCreate(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **ticketReplyRequest** | **TicketReplyRequest**|  | |
 | **id** | [**string**] |  | defaults to undefined|
+| **message** | [**string**] |  | defaults to undefined|
+| **attachment** | [**File**] |  | (optional) defaults to undefined|
 
 
 ### Return type
@@ -360,7 +376,7 @@ const { status, data } = await apiInstance.supportTicketsReplyCreate(
 
 ### HTTP request headers
 
- - **Content-Type**: application/json, multipart/form-data
+ - **Content-Type**: multipart/form-data
  - **Accept**: application/json
 
 

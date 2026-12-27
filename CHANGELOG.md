@@ -5,6 +5,21 @@ All notable changes to the PidginHost JavaScript/TypeScript SDK are documented h
 This SDK is auto-generated from the [PidginHost API schema](https://www.pidginhost.com/api/schema/).
 Version bumps reflect schema changes, not hand-written code changes.
 
+## v0.22.0
+
+### Added
+
+- `supportTicketsCreate` and `supportTicketsReplyCreate` send a file with
+  `attachment`, a `File`. Node.js has `File` built in since version 20.
+- `OperationEnum` has `refund_hold` and `refund_release`, the funds log entries
+  of a card refund.
+
+### Changed
+
+- **Breaking.** Both ticket calls take each field on its own, such as
+  `supportTicketsCreate(subject, department, message)`. They no longer take
+  `TicketCreateRequest` or `TicketReplyRequest`.
+
 ## v0.21.0
 
 ### Added

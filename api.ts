@@ -3239,13 +3239,15 @@ export interface OpenStaticDeployRequest {
     'note'?: string;
 }
 /**
- * * `added` - Added funds * `used` - Used funds for payment * `refunded` - Refunded funds * `recalculated` - Funds adjustment * `used_for_apps` - Used funds for Apps * `used_for_cloud` - Used funds for cloud services * `used_for_cloud_provision` - Used funds for cloud provision * `downgrade_credit` - Downgrade credit * `referral_reward` - Referral reward * `used_for_wishlist` - Used funds for domain wishlist
+ * * `added` - Added funds * `used` - Used funds for payment * `refunded` - Refunded funds * `refund_hold` - Reserved for card refund * `refund_release` - Card refund reservation released * `recalculated` - Funds adjustment * `used_for_apps` - Used funds for Apps * `used_for_cloud` - Used funds for cloud services * `used_for_cloud_provision` - Used funds for cloud provision * `downgrade_credit` - Downgrade credit * `referral_reward` - Referral reward * `used_for_wishlist` - Used funds for domain wishlist
  */
 
 export const OperationEnum = {
     Added: 'added',
     Used: 'used',
     Refunded: 'refunded',
+    RefundHold: 'refund_hold',
+    RefundRelease: 'refund_release',
     Recalculated: 'recalculated',
     UsedForApps: 'used_for_apps',
     UsedForCloud: 'used_for_cloud',
@@ -34387,13 +34389,22 @@ export const SupportApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * Create a new support ticket.
-         * @param {TicketCreateRequest} ticketCreateRequest 
+         * @param {string} subject 
+         * @param {number} department 
+         * @param {string} message 
+         * @param {TicketCreatePriorityEnum} [priority] 
+         * @param {number | null} [serviceId] 
+         * @param {File} [attachment] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        supportTicketsCreate: async (ticketCreateRequest: TicketCreateRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'ticketCreateRequest' is not null or undefined
-            assertParamExists('supportTicketsCreate', 'ticketCreateRequest', ticketCreateRequest)
+        supportTicketsCreate: async (subject: string, department: number, message: string, priority?: TicketCreatePriorityEnum, serviceId?: number | null, attachment?: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'subject' is not null or undefined
+            assertParamExists('supportTicketsCreate', 'subject', subject)
+            // verify required parameter 'department' is not null or undefined
+            assertParamExists('supportTicketsCreate', 'department', department)
+            // verify required parameter 'message' is not null or undefined
+            assertParamExists('supportTicketsCreate', 'message', message)
             const localVarPath = `/api/support/tickets/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -34405,19 +34416,44 @@ export const SupportApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
             // authentication tokenAuth required
             await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
 
             // authentication cookieAuth required
 
-            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            if (subject !== undefined && subject !== null) { 
+                localVarFormParams.append('subject', subject as any);
+            }
+
+            if (department !== undefined && department !== null) { 
+                localVarFormParams.append('department', department as any);
+            }
+
+            if (priority !== undefined && priority !== null) { 
+                localVarFormParams.append('priority', priority as any);
+            }
+
+            if (serviceId !== undefined && serviceId !== null) { 
+                localVarFormParams.append('service_id', serviceId as any);
+            }
+
+            if (message !== undefined && message !== null) { 
+                localVarFormParams.append('message', message as any);
+            }
+
+            if (attachment !== undefined && attachment !== null) { 
+                localVarFormParams.append('attachment', attachment as any);
+            }
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(ticketCreateRequest, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = localVarFormParams;
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -34546,15 +34582,16 @@ export const SupportApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * Reply to a ticket.
          * @param {string} id 
-         * @param {TicketReplyRequest} ticketReplyRequest 
+         * @param {string} message 
+         * @param {File} [attachment] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        supportTicketsReplyCreate: async (id: string, ticketReplyRequest: TicketReplyRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        supportTicketsReplyCreate: async (id: string, message: string, attachment?: File, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'id' is not null or undefined
             assertParamExists('supportTicketsReplyCreate', 'id', id)
-            // verify required parameter 'ticketReplyRequest' is not null or undefined
-            assertParamExists('supportTicketsReplyCreate', 'ticketReplyRequest', ticketReplyRequest)
+            // verify required parameter 'message' is not null or undefined
+            assertParamExists('supportTicketsReplyCreate', 'message', message)
             const localVarPath = `/api/support/tickets/{id}/reply/`
                 .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -34567,19 +34604,28 @@ export const SupportApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+            const localVarFormParams = new ((configuration && configuration.formDataCtor) || FormData)();
 
             // authentication tokenAuth required
             await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
 
             // authentication cookieAuth required
 
-            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            if (message !== undefined && message !== null) { 
+                localVarFormParams.append('message', message as any);
+            }
+
+            if (attachment !== undefined && attachment !== null) { 
+                localVarFormParams.append('attachment', attachment as any);
+            }
+            localVarHeaderParameter['Content-Type'] = 'multipart/form-data';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(ticketReplyRequest, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = localVarFormParams;
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -34658,12 +34704,17 @@ export const SupportApiFp = function(configuration?: Configuration) {
         },
         /**
          * Create a new support ticket.
-         * @param {TicketCreateRequest} ticketCreateRequest 
+         * @param {string} subject 
+         * @param {number} department 
+         * @param {string} message 
+         * @param {TicketCreatePriorityEnum} [priority] 
+         * @param {number | null} [serviceId] 
+         * @param {File} [attachment] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async supportTicketsCreate(ticketCreateRequest: TicketCreateRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TicketDetail>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.supportTicketsCreate(ticketCreateRequest, options);
+        async supportTicketsCreate(subject: string, department: number, message: string, priority?: TicketCreatePriorityEnum, serviceId?: number | null, attachment?: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TicketDetail>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.supportTicketsCreate(subject, department, message, priority, serviceId, attachment, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SupportApi.supportTicketsCreate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -34708,12 +34759,13 @@ export const SupportApiFp = function(configuration?: Configuration) {
         /**
          * Reply to a ticket.
          * @param {string} id 
-         * @param {TicketReplyRequest} ticketReplyRequest 
+         * @param {string} message 
+         * @param {File} [attachment] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async supportTicketsReplyCreate(id: string, ticketReplyRequest: TicketReplyRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TicketReplyResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.supportTicketsReplyCreate(id, ticketReplyRequest, options);
+        async supportTicketsReplyCreate(id: string, message: string, attachment?: File, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<TicketReplyResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.supportTicketsReplyCreate(id, message, attachment, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SupportApi.supportTicketsReplyCreate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -34758,12 +34810,17 @@ export const SupportApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * Create a new support ticket.
-         * @param {TicketCreateRequest} ticketCreateRequest 
+         * @param {string} subject 
+         * @param {number} department 
+         * @param {string} message 
+         * @param {TicketCreatePriorityEnum} [priority] 
+         * @param {number | null} [serviceId] 
+         * @param {File} [attachment] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        supportTicketsCreate(ticketCreateRequest: TicketCreateRequest, options?: RawAxiosRequestConfig): AxiosPromise<TicketDetail> {
-            return localVarFp.supportTicketsCreate(ticketCreateRequest, options).then((request) => request(axios, basePath));
+        supportTicketsCreate(subject: string, department: number, message: string, priority?: TicketCreatePriorityEnum, serviceId?: number | null, attachment?: File, options?: RawAxiosRequestConfig): AxiosPromise<TicketDetail> {
+            return localVarFp.supportTicketsCreate(subject, department, message, priority, serviceId, attachment, options).then((request) => request(axios, basePath));
         },
         /**
          * List, create, and manage support tickets.
@@ -34796,12 +34853,13 @@ export const SupportApiFactory = function (configuration?: Configuration, basePa
         /**
          * Reply to a ticket.
          * @param {string} id 
-         * @param {TicketReplyRequest} ticketReplyRequest 
+         * @param {string} message 
+         * @param {File} [attachment] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        supportTicketsReplyCreate(id: string, ticketReplyRequest: TicketReplyRequest, options?: RawAxiosRequestConfig): AxiosPromise<TicketReplyResponse> {
-            return localVarFp.supportTicketsReplyCreate(id, ticketReplyRequest, options).then((request) => request(axios, basePath));
+        supportTicketsReplyCreate(id: string, message: string, attachment?: File, options?: RawAxiosRequestConfig): AxiosPromise<TicketReplyResponse> {
+            return localVarFp.supportTicketsReplyCreate(id, message, attachment, options).then((request) => request(axios, basePath));
         },
         /**
          * List, create, and manage support tickets.
@@ -34840,12 +34898,17 @@ export class SupportApi extends BaseAPI {
 
     /**
      * Create a new support ticket.
-     * @param {TicketCreateRequest} ticketCreateRequest 
+     * @param {string} subject 
+     * @param {number} department 
+     * @param {string} message 
+     * @param {TicketCreatePriorityEnum} [priority] 
+     * @param {number | null} [serviceId] 
+     * @param {File} [attachment] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public supportTicketsCreate(ticketCreateRequest: TicketCreateRequest, options?: RawAxiosRequestConfig) {
-        return SupportApiFp(this.configuration).supportTicketsCreate(ticketCreateRequest, options).then((request) => request(this.axios, this.basePath));
+    public supportTicketsCreate(subject: string, department: number, message: string, priority?: TicketCreatePriorityEnum, serviceId?: number | null, attachment?: File, options?: RawAxiosRequestConfig) {
+        return SupportApiFp(this.configuration).supportTicketsCreate(subject, department, message, priority, serviceId, attachment, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -34882,12 +34945,13 @@ export class SupportApi extends BaseAPI {
     /**
      * Reply to a ticket.
      * @param {string} id 
-     * @param {TicketReplyRequest} ticketReplyRequest 
+     * @param {string} message 
+     * @param {File} [attachment] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public supportTicketsReplyCreate(id: string, ticketReplyRequest: TicketReplyRequest, options?: RawAxiosRequestConfig) {
-        return SupportApiFp(this.configuration).supportTicketsReplyCreate(id, ticketReplyRequest, options).then((request) => request(this.axios, this.basePath));
+    public supportTicketsReplyCreate(id: string, message: string, attachment?: File, options?: RawAxiosRequestConfig) {
+        return SupportApiFp(this.configuration).supportTicketsReplyCreate(id, message, attachment, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
