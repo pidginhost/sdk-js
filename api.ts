@@ -95,6 +95,9 @@ export interface ActivateFreeDNSResponse {
     'domain': string;
     'source': string;
 }
+export interface ActivateStaticReleaseRequest {
+    'accept_incomplete'?: boolean;
+}
 export interface ActivityLogEntry {
     'message': string;
     'date': string;
@@ -351,6 +354,13 @@ export interface ChangeCompanyResponse {
 }
 export interface ChangePasswordRequest {
     'password': string;
+}
+export interface ChangeStaticRevisionsRequest {
+    'enabled': boolean;
+    /**
+     * Required to turn off: all earlier versions are deleted.
+     */
+    'delete_versions'?: boolean;
 }
 export interface CheckAvailabilityRequest {
     /**
@@ -4878,6 +4888,12 @@ export interface StaticAPIError {
     'extra': { [key: string]: any; };
     'line'?: number;
 }
+export interface StaticBadRequest {
+    'code'?: string;
+    'message': string;
+    'extra': { [key: string]: any; };
+    'line'?: number;
+}
 export interface StaticDeploy {
     'id': string;
     'state': string;
@@ -4920,9 +4936,22 @@ export interface StaticRelease {
     'size': number;
     'note': string;
     'live': boolean;
+    /**
+     * Space an earlier version takes by itself. Null when the panel does not report it.
+     */
+    'stored_bytes': number | null;
+    'incomplete': boolean;
 }
 export interface StaticReleaseList {
     'results': Array<StaticRelease>;
+}
+export interface StaticRevisions {
+    'available': boolean;
+    'enabled': boolean;
+    'keep': number;
+    'pending': boolean;
+    'versions': number | null;
+    'bytes': number | null;
 }
 export interface StaticSite {
     'hosting': StaticHostingStatus;
@@ -26984,6 +27013,87 @@ export const HostingApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
          * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        hostingHostingRevisionsRetrieve: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('hostingHostingRevisionsRetrieve', 'id', id)
+            const localVarPath = `/api/hosting/hosting/{id}/revisions/`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * @param {number} id 
+         * @param {ChangeStaticRevisionsRequest} changeStaticRevisionsRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        hostingHostingRevisionsUpdate: async (id: number, changeStaticRevisionsRequest: ChangeStaticRevisionsRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('hostingHostingRevisionsUpdate', 'id', id)
+            // verify required parameter 'changeStaticRevisionsRequest' is not null or undefined
+            assertParamExists('hostingHostingRevisionsUpdate', 'changeStaticRevisionsRequest', changeStaticRevisionsRequest)
+            const localVarPath = `/api/hosting/hosting/{id}/revisions/`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(changeStaticRevisionsRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * @param {number} id 
          * @param {AddStaticSiteRequest} addStaticSiteRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -27470,10 +27580,11 @@ export const HostingApiAxiosParamCreator = function (configuration?: Configurati
          * @param {string} domain 
          * @param {number} id 
          * @param {string} releaseId 
+         * @param {ActivateStaticReleaseRequest} [activateStaticReleaseRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        hostingHostingSitesReleasesActivateCreate: async (domain: string, id: number, releaseId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        hostingHostingSitesReleasesActivateCreate: async (domain: string, id: number, releaseId: string, activateStaticReleaseRequest?: ActivateStaticReleaseRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'domain' is not null or undefined
             assertParamExists('hostingHostingSitesReleasesActivateCreate', 'domain', domain)
             // verify required parameter 'id' is not null or undefined
@@ -27500,11 +27611,13 @@ export const HostingApiAxiosParamCreator = function (configuration?: Configurati
 
             // authentication cookieAuth required
 
+            localVarHeaderParameter['Content-Type'] = 'application/json';
             localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(activateStaticReleaseRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -27902,6 +28015,31 @@ export const HostingApiFp = function(configuration?: Configuration) {
         /**
          * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
          * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async hostingHostingRevisionsRetrieve(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StaticRevisions>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.hostingHostingRevisionsRetrieve(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HostingApi.hostingHostingRevisionsRetrieve']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * @param {number} id 
+         * @param {ChangeStaticRevisionsRequest} changeStaticRevisionsRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async hostingHostingRevisionsUpdate(id: number, changeStaticRevisionsRequest: ChangeStaticRevisionsRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StaticRevisions>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.hostingHostingRevisionsUpdate(id, changeStaticRevisionsRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['HostingApi.hostingHostingRevisionsUpdate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * @param {number} id 
          * @param {AddStaticSiteRequest} addStaticSiteRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -28052,11 +28190,12 @@ export const HostingApiFp = function(configuration?: Configuration) {
          * @param {string} domain 
          * @param {number} id 
          * @param {string} releaseId 
+         * @param {ActivateStaticReleaseRequest} [activateStaticReleaseRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async hostingHostingSitesReleasesActivateCreate(domain: string, id: number, releaseId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.hostingHostingSitesReleasesActivateCreate(domain, id, releaseId, options);
+        async hostingHostingSitesReleasesActivateCreate(domain: string, id: number, releaseId: string, activateStaticReleaseRequest?: ActivateStaticReleaseRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.hostingHostingSitesReleasesActivateCreate(domain, id, releaseId, activateStaticReleaseRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['HostingApi.hostingHostingSitesReleasesActivateCreate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -28207,6 +28346,25 @@ export const HostingApiFactory = function (configuration?: Configuration, basePa
         /**
          * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
          * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        hostingHostingRevisionsRetrieve(id: number, options?: RawAxiosRequestConfig): AxiosPromise<StaticRevisions> {
+            return localVarFp.hostingHostingRevisionsRetrieve(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * @param {number} id 
+         * @param {ChangeStaticRevisionsRequest} changeStaticRevisionsRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        hostingHostingRevisionsUpdate(id: number, changeStaticRevisionsRequest: ChangeStaticRevisionsRequest, options?: RawAxiosRequestConfig): AxiosPromise<StaticRevisions> {
+            return localVarFp.hostingHostingRevisionsUpdate(id, changeStaticRevisionsRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+         * @param {number} id 
          * @param {AddStaticSiteRequest} addStaticSiteRequest 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -28324,11 +28482,12 @@ export const HostingApiFactory = function (configuration?: Configuration, basePa
          * @param {string} domain 
          * @param {number} id 
          * @param {string} releaseId 
+         * @param {ActivateStaticReleaseRequest} [activateStaticReleaseRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        hostingHostingSitesReleasesActivateCreate(domain: string, id: number, releaseId: string, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.hostingHostingSitesReleasesActivateCreate(domain, id, releaseId, options).then((request) => request(axios, basePath));
+        hostingHostingSitesReleasesActivateCreate(domain: string, id: number, releaseId: string, activateStaticReleaseRequest?: ActivateStaticReleaseRequest, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.hostingHostingSitesReleasesActivateCreate(domain, id, releaseId, activateStaticReleaseRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
@@ -28448,6 +28607,27 @@ export class HostingApi extends BaseAPI {
      */
     public hostingHostingRetrieve(id: number, options?: RawAxiosRequestConfig) {
         return HostingApiFp(this.configuration).hostingHostingRetrieve(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public hostingHostingRevisionsRetrieve(id: number, options?: RawAxiosRequestConfig) {
+        return HostingApiFp(this.configuration).hostingHostingRevisionsRetrieve(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+     * @param {number} id 
+     * @param {ChangeStaticRevisionsRequest} changeStaticRevisionsRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public hostingHostingRevisionsUpdate(id: number, changeStaticRevisionsRequest: ChangeStaticRevisionsRequest, options?: RawAxiosRequestConfig) {
+        return HostingApiFp(this.configuration).hostingHostingRevisionsUpdate(id, changeStaticRevisionsRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -28581,11 +28761,12 @@ export class HostingApi extends BaseAPI {
      * @param {string} domain 
      * @param {number} id 
      * @param {string} releaseId 
+     * @param {ActivateStaticReleaseRequest} [activateStaticReleaseRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public hostingHostingSitesReleasesActivateCreate(domain: string, id: number, releaseId: string, options?: RawAxiosRequestConfig) {
-        return HostingApiFp(this.configuration).hostingHostingSitesReleasesActivateCreate(domain, id, releaseId, options).then((request) => request(this.axios, this.basePath));
+    public hostingHostingSitesReleasesActivateCreate(domain: string, id: number, releaseId: string, activateStaticReleaseRequest?: ActivateStaticReleaseRequest, options?: RawAxiosRequestConfig) {
+        return HostingApiFp(this.configuration).hostingHostingSitesReleasesActivateCreate(domain, id, releaseId, activateStaticReleaseRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

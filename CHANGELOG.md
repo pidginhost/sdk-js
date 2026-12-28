@@ -5,6 +5,23 @@ All notable changes to the PidginHost JavaScript/TypeScript SDK are documented h
 This SDK is auto-generated from the [PidginHost API schema](https://www.pidginhost.com/api/schema/).
 Version bumps reflect schema changes, not hand-written code changes.
 
+## v0.23.0
+
+### Added
+
+- `hostingHostingRevisionsRetrieve` shows whether a static hosting service
+  keeps earlier versions of its sites. `hostingHostingRevisionsUpdate`
+  turns this on or off. Turning it off deletes them and needs `delete_versions`.
+- `StaticRelease` has `stored_bytes`, the space of an earlier version, and
+  `incomplete`, true when files are missing.
+- `hostingHostingSitesReleasesActivateCreate` can activate an
+  incomplete release: set `accept_incomplete` in `ActivateStaticReleaseRequest`.
+
+### Changed
+
+- **Breaking.** `hostingHostingSitesReleasesActivateCreate` takes
+  `activateStaticReleaseRequest` before `options`.
+
 ## v0.22.0
 
 ### Added

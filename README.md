@@ -1,4 +1,4 @@
-## @pidginhost/sdk@0.22.0
+## @pidginhost/sdk@0.23.0
 
 This generator creates TypeScript/JavaScript client that utilizes [axios](https://github.com/axios/axios). The generated Node module can be used in the following environments:
 
@@ -36,7 +36,7 @@ navigate to the folder of your consuming project and run one of the following co
 _published:_
 
 ```
-npm install @pidginhost/sdk@0.22.0 --save
+npm install @pidginhost/sdk@0.23.0 --save
 ```
 
 _unPublished (not recommended):_
@@ -374,6 +374,8 @@ Class | Method | HTTP request | Description
 *HostingApi* | [**hostingHostingChangePasswordCreate**](docs/HostingApi.md#hostinghostingchangepasswordcreate) | **POST** /api/hosting/hosting/{id}/change-password/ | 
 *HostingApi* | [**hostingHostingList**](docs/HostingApi.md#hostinghostinglist) | **GET** /api/hosting/hosting/ | 
 *HostingApi* | [**hostingHostingRetrieve**](docs/HostingApi.md#hostinghostingretrieve) | **GET** /api/hosting/hosting/{id}/ | 
+*HostingApi* | [**hostingHostingRevisionsRetrieve**](docs/HostingApi.md#hostinghostingrevisionsretrieve) | **GET** /api/hosting/hosting/{id}/revisions/ | 
+*HostingApi* | [**hostingHostingRevisionsUpdate**](docs/HostingApi.md#hostinghostingrevisionsupdate) | **PUT** /api/hosting/hosting/{id}/revisions/ | 
 *HostingApi* | [**hostingHostingSitesCreate**](docs/HostingApi.md#hostinghostingsitescreate) | **POST** /api/hosting/hosting/{id}/sites/ | 
 *HostingApi* | [**hostingHostingSitesDeploysCreate**](docs/HostingApi.md#hostinghostingsitesdeployscreate) | **POST** /api/hosting/hosting/{id}/sites/{domain}/deploys/ | 
 *HostingApi* | [**hostingHostingSitesDeploysRetrieve**](docs/HostingApi.md#hostinghostingsitesdeploysretrieve) | **GET** /api/hosting/hosting/{id}/sites/{domain}/deploys/{deploy_id}/ | 
@@ -484,6 +486,7 @@ Class | Method | HTTP request | Description
  - [AccountSessionResponse](docs/AccountSessionResponse.md)
  - [ActivateFreeDNSRequest](docs/ActivateFreeDNSRequest.md)
  - [ActivateFreeDNSResponse](docs/ActivateFreeDNSResponse.md)
+ - [ActivateStaticReleaseRequest](docs/ActivateStaticReleaseRequest.md)
  - [ActivityLogEntry](docs/ActivityLogEntry.md)
  - [ActivityLogResponse](docs/ActivityLogResponse.md)
  - [AddServerResponse](docs/AddServerResponse.md)
@@ -521,6 +524,7 @@ Class | Method | HTTP request | Description
  - [ChangeCompanyRequest](docs/ChangeCompanyRequest.md)
  - [ChangeCompanyResponse](docs/ChangeCompanyResponse.md)
  - [ChangePasswordRequest](docs/ChangePasswordRequest.md)
+ - [ChangeStaticRevisionsRequest](docs/ChangeStaticRevisionsRequest.md)
  - [CheckAvailabilityRequest](docs/CheckAvailabilityRequest.md)
  - [ClusterAddRequest](docs/ClusterAddRequest.md)
  - [ClusterAddResponse](docs/ClusterAddResponse.md)
@@ -923,6 +927,7 @@ Class | Method | HTTP request | Description
  - [SourceEnum](docs/SourceEnum.md)
  - [SpaEnum](docs/SpaEnum.md)
  - [StaticAPIError](docs/StaticAPIError.md)
+ - [StaticBadRequest](docs/StaticBadRequest.md)
  - [StaticDeploy](docs/StaticDeploy.md)
  - [StaticDeployError](docs/StaticDeployError.md)
  - [StaticHostingStatus](docs/StaticHostingStatus.md)
@@ -931,6 +936,7 @@ Class | Method | HTTP request | Description
  - [StaticNameList](docs/StaticNameList.md)
  - [StaticRelease](docs/StaticRelease.md)
  - [StaticReleaseList](docs/StaticReleaseList.md)
+ - [StaticRevisions](docs/StaticRevisions.md)
  - [StaticSite](docs/StaticSite.md)
  - [StaticSiteList](docs/StaticSiteList.md)
  - [StaticTicket](docs/StaticTicket.md)

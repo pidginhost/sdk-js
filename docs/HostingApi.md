@@ -7,6 +7,8 @@ All URIs are relative to *https://www.pidginhost.com*
 |[**hostingHostingChangePasswordCreate**](#hostinghostingchangepasswordcreate) | **POST** /api/hosting/hosting/{id}/change-password/ | |
 |[**hostingHostingList**](#hostinghostinglist) | **GET** /api/hosting/hosting/ | |
 |[**hostingHostingRetrieve**](#hostinghostingretrieve) | **GET** /api/hosting/hosting/{id}/ | |
+|[**hostingHostingRevisionsRetrieve**](#hostinghostingrevisionsretrieve) | **GET** /api/hosting/hosting/{id}/revisions/ | |
+|[**hostingHostingRevisionsUpdate**](#hostinghostingrevisionsupdate) | **PUT** /api/hosting/hosting/{id}/revisions/ | |
 |[**hostingHostingSitesCreate**](#hostinghostingsitescreate) | **POST** /api/hosting/hosting/{id}/sites/ | |
 |[**hostingHostingSitesDeploysCreate**](#hostinghostingsitesdeployscreate) | **POST** /api/hosting/hosting/{id}/sites/{domain}/deploys/ | |
 |[**hostingHostingSitesDeploysRetrieve**](#hostinghostingsitesdeploysretrieve) | **GET** /api/hosting/hosting/{id}/sites/{domain}/deploys/{deploy_id}/ | |
@@ -187,6 +189,117 @@ const { status, data } = await apiInstance.hostingHostingRetrieve(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **hostingHostingRevisionsRetrieve**
+> StaticRevisions hostingHostingRevisionsRetrieve()
+
+Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+
+### Example
+
+```typescript
+import {
+    HostingApi,
+    Configuration
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new HostingApi(configuration);
+
+let id: number; // (default to undefined)
+
+const { status, data } = await apiInstance.hostingHostingRevisionsRetrieve(
+    id
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **id** | [**number**] |  | defaults to undefined|
+
+
+### Return type
+
+**StaticRevisions**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+|**409** |  |  -  |
+|**503** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **hostingHostingRevisionsUpdate**
+> StaticRevisions hostingHostingRevisionsUpdate(changeStaticRevisionsRequest)
+
+Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection with the route\'s existing permission classes (spec §6).  Detail routes (``self.detail``) defer the role/scope check to ``has_object_permission`` so the account-scoped ``get_object`` answers 404 for foreign IDs before any role denial; every other route enforces in ``has_permission``. A detail action that never calls ``get_object`` would skip enforcement — the route probes pin the denial for each route.
+
+### Example
+
+```typescript
+import {
+    HostingApi,
+    Configuration,
+    ChangeStaticRevisionsRequest
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new HostingApi(configuration);
+
+let id: number; // (default to undefined)
+let changeStaticRevisionsRequest: ChangeStaticRevisionsRequest; //
+
+const { status, data } = await apiInstance.hostingHostingRevisionsUpdate(
+    id,
+    changeStaticRevisionsRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **changeStaticRevisionsRequest** | **ChangeStaticRevisionsRequest**|  | |
+| **id** | [**number**] |  | defaults to undefined|
+
+
+### Return type
+
+**StaticRevisions**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+|**409** |  |  -  |
+|**503** |  |  -  |
+|**400** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -835,7 +948,8 @@ Adds :class:`~account.iam_enforcement.IAMActionPermission` as an intersection wi
 ```typescript
 import {
     HostingApi,
-    Configuration
+    Configuration,
+    ActivateStaticReleaseRequest
 } from '@pidginhost/sdk';
 
 const configuration = new Configuration();
@@ -844,11 +958,13 @@ const apiInstance = new HostingApi(configuration);
 let domain: string; // (default to undefined)
 let id: number; // (default to undefined)
 let releaseId: string; // (default to undefined)
+let activateStaticReleaseRequest: ActivateStaticReleaseRequest; // (optional)
 
 const { status, data } = await apiInstance.hostingHostingSitesReleasesActivateCreate(
     domain,
     id,
-    releaseId
+    releaseId,
+    activateStaticReleaseRequest
 );
 ```
 
@@ -856,6 +972,7 @@ const { status, data } = await apiInstance.hostingHostingSitesReleasesActivateCr
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **activateStaticReleaseRequest** | **ActivateStaticReleaseRequest**|  | |
 | **domain** | [**string**] |  | defaults to undefined|
 | **id** | [**number**] |  | defaults to undefined|
 | **releaseId** | [**string**] |  | defaults to undefined|
@@ -871,7 +988,7 @@ void (empty response body)
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -881,6 +998,7 @@ void (empty response body)
 |**204** | No response body |  -  |
 |**409** |  |  -  |
 |**503** |  |  -  |
+|**400** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

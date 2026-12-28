@@ -10,6 +10,8 @@ Name | Type | Description | Notes
 **size** | **number** |  | [default to undefined]
 **note** | **string** |  | [default to undefined]
 **live** | **boolean** |  | [default to undefined]
+**stored_bytes** | **number** | Space an earlier version takes by itself. Null when the panel does not report it. | [default to undefined]
+**incomplete** | **boolean** |  | [default to undefined]
 
 ## Example
 
@@ -22,6 +24,8 @@ const instance: StaticRelease = {
     size,
     note,
     live,
+    stored_bytes,
+    incomplete,
 };
 ```
 
