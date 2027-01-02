@@ -12,6 +12,7 @@ All URIs are relative to *https://www.pidginhost.com*
 |[**cloudBucketsList**](#cloudbucketslist) | **GET** /api/cloud/buckets/ | |
 |[**cloudBucketsResizeCreate**](#cloudbucketsresizecreate) | **POST** /api/cloud/buckets/{id}/resize/ | |
 |[**cloudBucketsRetrieve**](#cloudbucketsretrieve) | **GET** /api/cloud/buckets/{id}/ | |
+|[**cloudBucketsRetryProvisionCreate**](#cloudbucketsretryprovisioncreate) | **POST** /api/cloud/buckets/{id}/retry-provision/ | |
 |[**cloudBucketsVisibilityCreate**](#cloudbucketsvisibilitycreate) | **POST** /api/cloud/buckets/{id}/visibility/ | |
 |[**cloudFirewallRulesSetCreate**](#cloudfirewallrulessetcreate) | **POST** /api/cloud/firewall-rules-set/ | |
 |[**cloudFirewallRulesSetDestroy**](#cloudfirewallrulessetdestroy) | **DELETE** /api/cloud/firewall-rules-set/{id}/ | |
@@ -578,6 +579,57 @@ const { status, data } = await apiInstance.cloudBucketsRetrieve(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **cloudBucketsRetryProvisionCreate**
+> Bucket cloudBucketsRetryProvisionCreate()
+
+Retry a bucket that could not be created
+
+### Example
+
+```typescript
+import {
+    CloudApi,
+    Configuration
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new CloudApi(configuration);
+
+let id: number; //A unique integer value identifying this S3 bucket. (default to undefined)
+
+const { status, data } = await apiInstance.cloudBucketsRetryProvisionCreate(
+    id
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **id** | [**number**] | A unique integer value identifying this S3 bucket. | defaults to undefined|
+
+
+### Return type
+
+**Bucket**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**202** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

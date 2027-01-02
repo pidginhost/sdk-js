@@ -1,19 +1,21 @@
-# ToggleInboundRequest
+# EmailSendFailure
 
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**enable** | **boolean** |  | [optional] [default to undefined]
+**message** | **string** |  | [default to undefined]
+**messages** | [**Array&lt;SentMessage&gt;**](SentMessage.md) |  | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { ToggleInboundRequest } from '@pidginhost/sdk';
+import { EmailSendFailure } from '@pidginhost/sdk';
 
-const instance: ToggleInboundRequest = {
-    enable,
+const instance: EmailSendFailure = {
+    message,
+    messages,
 };
 ```
 

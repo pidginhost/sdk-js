@@ -105,6 +105,16 @@ export interface ActivityLogEntry {
 export interface ActivityLogResponse {
     'logs': Array<ActivityLogEntry>;
 }
+export interface AddExternalDomainRequest {
+    /**
+     * The registered domain, without a subdomain.
+     */
+    'domain': string;
+    /**
+     * IPv4 address for the zone\'s default records. Leave it out to start with an empty zone.
+     */
+    'ip'?: string | null;
+}
 export interface AddServerResponse {
     'created': boolean;
 }
@@ -198,6 +208,9 @@ export interface AttachVolumeRequest {
 export interface AttachmentRequest {
     'name': string;
     'content_type': string;
+    /**
+     * The file, encoded in base64.
+     */
     'data': string;
 }
 
@@ -227,6 +240,18 @@ export interface BootISO {
     'wipes_disk'?: boolean;
     'compatible': boolean;
 }
+
+
+/**
+ * * `hard` - Hard * `soft` - Soft
+ */
+
+export const BounceTypeEnum = {
+    Hard: 'hard',
+    Soft: 'soft',
+} as const;
+
+export type BounceTypeEnum = typeof BounceTypeEnum[keyof typeof BounceTypeEnum];
 
 
 export interface Bucket {
@@ -1405,36 +1430,101 @@ export interface EmailHistory {
     'address': string;
     'read': boolean;
 }
+export interface EmailMessageDetail {
+    'message_id': string;
+    'recipient': string;
+    'status': EmailMessageStatusEnum;
+    /**
+     * Why the message is delayed or was not delivered. Empty otherwise.
+     */
+    'reason': string;
+    'last_event_at': string;
+    'events': Array<EmailMessageEvent>;
+}
+
+
+export interface EmailMessageEvent {
+    'status': EmailMessageStatusEnum;
+    'time': string;
+    'bounce_type': EmailMessageEventBounceTypeEnum;
+    'classification': string;
+    'response_code': number | null;
+    'response_text': string;
+}
+
+export const EmailMessageEventBounceTypeEnum = {
+    Hard: 'hard',
+    Soft: 'soft',
+    Empty: '',
+} as const;
+
+export type EmailMessageEventBounceTypeEnum = typeof EmailMessageEventBounceTypeEnum[keyof typeof EmailMessageEventBounceTypeEnum];
+
 export interface EmailMessageList {
     'results': Array<EmailMessageSummary>;
     'count': number;
     'page': number;
     'per_page': number;
 }
+/**
+ * * `accepted` - Accepted * `delivered` - Delivered * `deferred` - Deferred * `bounced` - Bounced * `expired` - Expired * `complained` - Complained
+ */
+
+export const EmailMessageStatusEnum = {
+    Accepted: 'accepted',
+    Delivered: 'delivered',
+    Deferred: 'deferred',
+    Bounced: 'bounced',
+    Expired: 'expired',
+    Complained: 'complained',
+} as const;
+
+export type EmailMessageStatusEnum = typeof EmailMessageStatusEnum[keyof typeof EmailMessageStatusEnum];
+
+
 export interface EmailMessageSummary {
     'message_id': string;
-    'status': string;
+    'recipient': string;
+    'status': EmailMessageStatusEnum;
+    /**
+     * Why the message is delayed or was not delivered. Empty otherwise.
+     */
+    'reason': string;
     'last_event_at': string;
 }
+
+
 export interface EmailReputation {
     'bounce_rate_pct': string;
     'complaint_rate_pct': string;
     'msgs_sent_24h': number;
     'msgs_sent_30d': number;
 }
+export interface EmailSendFailure {
+    'message': string;
+    'messages'?: Array<SentMessage>;
+}
 export interface EmailSendResponse {
-    'message_id': any | null;
+    /**
+     * Id of the message to the first recipient.
+     */
+    'message_id': string;
     'queued_at': string;
+    /**
+     * Partial means that some recipients were refused. See messages.  * `queued` - queued * `partial` - partial
+     */
     'status': EmailSendResponseStatusEnum;
+    'messages': Array<SentMessage>;
 }
 
 
 /**
- * * `queued` - queued
+ * * `queued` - queued * `partial` - partial
  */
 
 export const EmailSendResponseStatusEnum = {
     Queued: 'queued',
+    Partial: 'partial',
 } as const;
 
 export type EmailSendResponseStatusEnum = typeof EmailSendResponseStatusEnum[keyof typeof EmailSendResponseStatusEnum];
@@ -1519,6 +1609,42 @@ export interface ExpiringDomain {
     'name': string;
     'expiration_date': string;
 }
+export interface ExternalDomain {
+    'domain': string;
+    'status': ExternalDomainStatusEnum;
+    /**
+     * Set exactly these at the domain\'s registrar.
+     */
+    'nameservers': Array<string>;
+    /**
+     * Name of the TXT record that also proves control.
+     */
+    'txt_name': string | null;
+    /**
+     * Value of that TXT record.
+     */
+    'txt_value': string | null;
+    /**
+     * When the domain is dropped if nothing changes. Null when it is in use.
+     */
+    'ends_at': string | null;
+}
+
+
+/**
+ * * `waiting_for_proof` - Waiting for proof of control * `contact_support` - Proved, but support has to add it * `waiting_for_nameservers` - Added, the registry does not show the nameservers yet * `active` - Added
+ */
+
+export const ExternalDomainStatusEnum = {
+    WaitingForProof: 'waiting_for_proof',
+    ContactSupport: 'contact_support',
+    WaitingForNameservers: 'waiting_for_nameservers',
+    Active: 'active',
+} as const;
+
+export type ExternalDomainStatusEnum = typeof ExternalDomainStatusEnum[keyof typeof ExternalDomainStatusEnum];
+
+
 export interface FeatureUpgradeRequest {
     /**
      * Name of the feature to upgrade (e.g. cert-manager)
@@ -2690,31 +2816,10 @@ export interface InboundRoute {
     'domain': number;
     'pattern': string;
     'mode': ModeEnum;
-    'webhook_url'?: string;
-    'forward_to'?: string;
-    'active'?: boolean;
+    'webhook_url': string;
+    'forward_to': string;
+    'active': boolean;
     'created_at': string;
-}
-
-
-export interface InboundRouteCreateRequest {
-    'pattern': string;
-    'mode': ModeEnum;
-    'webhook_url'?: string;
-    'forward_to'?: string;
-}
-
-
-export interface InboundRouteWriteResponse {
-    'id': number;
-    'domain': number;
-    'pattern': string;
-    'mode': ModeEnum;
-    'webhook_url'?: string;
-    'forward_to'?: string;
-    'active'?: boolean;
-    'created_at': string;
-    'webhook_secret'?: string;
 }
 
 
@@ -3813,14 +3918,6 @@ export interface PatchedHTTPRouteRequest {
      */
     'enable_tls'?: boolean;
 }
-export interface PatchedInboundRouteCreateRequest {
-    'pattern'?: string;
-    'mode'?: ModeEnum;
-    'webhook_url'?: string;
-    'forward_to'?: string;
-}
-
-
 export interface PatchedK8sPortForwardRequest {
     'internal_ip'?: string;
     'port'?: number;
@@ -4219,6 +4316,15 @@ export interface ReinstallRequest {
 export interface ReinstallResponse {
     'message': string;
 }
+export interface RemoveExternalDomainRequest {
+    /**
+     * A domain you added, or one that still waits for proof.
+     */
+    'domain': string;
+}
+export interface RemoveExternalDomainResponse {
+    'message': string;
+}
 export interface RemoveServerResponse {
     'removed': boolean;
 }
@@ -4417,12 +4523,27 @@ export interface SendingDomain {
     'dns_source': DnsSourceEnum;
     'use_inbound': boolean;
     'dkim_selector': string;
+    /**
+     * Required. TXT value for <dkim_selector>._domainkey.<name>.
+     */
     'dkim_record': string;
+    'dkim_previous_selector': string;
+    'dkim_previous_retire_at': string | null;
+    /**
+     * Required. CNAME target for psrp.<name>.
+     */
+    'return_path_record': string;
+    /**
+     * Always empty. Keep your own SPF record as it is.
+     */
     'spf_record': string;
+    /**
+     * Optional. TXT value for _dmarc.<name> if neither it nor a parent domain has a DMARC policy.
+     */
     'dmarc_record': string;
     'verified_at': string | null;
     'last_check_at': string | null;
-    'last_check_errors': any;
+    'last_check_errors': Array<string>;
 }
 
 
@@ -4439,6 +4560,32 @@ export const SendingDomainStatusEnum = {
 } as const;
 
 export type SendingDomainStatusEnum = typeof SendingDomainStatusEnum[keyof typeof SendingDomainStatusEnum];
+
+
+export interface SentMessage {
+    'address': string;
+    /**
+     * Id of the message to this recipient in the message history.
+     */
+    'message_id': string;
+    /**
+     * An unknown message may have been sent. Check the history before you send it again.  * `queued` - queued * `failed` - failed * `unknown` - unknown
+     */
+    'status': SentMessageStatusEnum;
+}
+
+
+/**
+ * * `queued` - queued * `failed` - failed * `unknown` - unknown
+ */
+
+export const SentMessageStatusEnum = {
+    Queued: 'queued',
+    Failed: 'failed',
+    Unknown: 'unknown',
+} as const;
+
+export type SentMessageStatusEnum = typeof SentMessageStatusEnum[keyof typeof SentMessageStatusEnum];
 
 
 export interface Server {
@@ -5283,9 +5430,6 @@ export interface ToggleCloudVMAccessRequest {
 export interface ToggleCloudVMAccessResponse {
     'enabled': boolean;
     'message': string;
-}
-export interface ToggleInboundRequest {
-    'enable'?: boolean;
 }
 export interface TransferRoDomainRequest {
     /**
@@ -8638,6 +8782,44 @@ export const CloudApiAxiosParamCreator = function (configuration?: Configuration
             }
 
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * Retry a bucket that could not be created
+         * @param {number} id A unique integer value identifying this S3 bucket.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cloudBucketsRetryProvisionCreate: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('cloudBucketsRetryProvisionCreate', 'id', id)
+            const localVarPath = `/api/cloud/buckets/{id}/retry-provision/`
+                .replace('{id}', encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -15165,6 +15347,18 @@ export const CloudApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * Retry a bucket that could not be created
+         * @param {number} id A unique integer value identifying this S3 bucket.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async cloudBucketsRetryProvisionCreate(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Bucket>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cloudBucketsRetryProvisionCreate(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CloudApi.cloudBucketsRetryProvisionCreate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * Set bucket visibility
          * @param {number} id A unique integer value identifying this S3 bucket.
          * @param {BucketVisibilityRequest} bucketVisibilityRequest 
@@ -17226,6 +17420,15 @@ export const CloudApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.cloudBucketsRetrieve(id, options).then((request) => request(axios, basePath));
         },
         /**
+         * Retry a bucket that could not be created
+         * @param {number} id A unique integer value identifying this S3 bucket.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        cloudBucketsRetryProvisionCreate(id: number, options?: RawAxiosRequestConfig): AxiosPromise<Bucket> {
+            return localVarFp.cloudBucketsRetryProvisionCreate(id, options).then((request) => request(axios, basePath));
+        },
+        /**
          * Set bucket visibility
          * @param {number} id A unique integer value identifying this S3 bucket.
          * @param {BucketVisibilityRequest} bucketVisibilityRequest 
@@ -18825,6 +19028,16 @@ export class CloudApi extends BaseAPI {
      */
     public cloudBucketsRetrieve(id: number, options?: RawAxiosRequestConfig) {
         return CloudApiFp(this.configuration).cloudBucketsRetrieve(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Retry a bucket that could not be created
+     * @param {number} id A unique integer value identifying this S3 bucket.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public cloudBucketsRetryProvisionCreate(id: number, options?: RawAxiosRequestConfig) {
+        return CloudApiFp(this.configuration).cloudBucketsRetryProvisionCreate(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -22875,18 +23088,15 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} domainPk 
-         * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
+         * @param {number} id A unique integer value identifying this sending domain.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emailDomainsInboundRoutesCreate: async (domainPk: number, inboundRouteCreateRequest: InboundRouteCreateRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'domainPk' is not null or undefined
-            assertParamExists('emailDomainsInboundRoutesCreate', 'domainPk', domainPk)
-            // verify required parameter 'inboundRouteCreateRequest' is not null or undefined
-            assertParamExists('emailDomainsInboundRoutesCreate', 'inboundRouteCreateRequest', inboundRouteCreateRequest)
-            const localVarPath = `/api/email/domains/{domain_pk}/inbound_routes/`
-                .replace('{domain_pk}', encodeURIComponent(String(domainPk)));
+        emailDomainsDestroy: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('emailDomainsDestroy', 'id', id)
+            const localVarPath = `/api/email/domains/{id}/`
+                .replace('{id}', encodeURIComponent(String(id)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -22894,7 +23104,7 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
@@ -22903,13 +23113,10 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
 
             // authentication cookieAuth required
 
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-            localVarHeaderParameter['Accept'] = 'application/json';
 
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(inboundRouteCreateRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -22917,7 +23124,7 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} domainPk 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -23037,7 +23244,7 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Create a new DKIM key. The old one signs mail until the new DNS record is verified.  With manual DNS, publish the returned `dkim_record` under the new `dkim_selector`, then call verify. Keep the record of `dkim_previous_selector` until `dkim_previous_retire_at`.
          * @param {number} id A unique integer value identifying this sending domain.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -23068,47 +23275,6 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this sending domain.
-         * @param {ToggleInboundRequest} [toggleInboundRequest] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailDomainsToggleInboundCreate: async (id: number, toggleInboundRequest?: ToggleInboundRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('emailDomainsToggleInboundCreate', 'id', id)
-            const localVarPath = `/api/email/domains/{id}/toggle_inbound/`
-                .replace('{id}', encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication tokenAuth required
-            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
-
-            // authentication cookieAuth required
-
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-            localVarHeaderParameter['Accept'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(toggleInboundRequest, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -23154,83 +23320,7 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailInboundRoutesCreate: async (inboundRouteCreateRequest: InboundRouteCreateRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'inboundRouteCreateRequest' is not null or undefined
-            assertParamExists('emailInboundRoutesCreate', 'inboundRouteCreateRequest', inboundRouteCreateRequest)
-            const localVarPath = `/api/email/inbound_routes/`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication tokenAuth required
-            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
-
-            // authentication cookieAuth required
-
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-            localVarHeaderParameter['Accept'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(inboundRouteCreateRequest, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this inbound route.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailInboundRoutesDestroy: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('emailInboundRoutesDestroy', 'id', id)
-            const localVarPath = `/api/email/inbound_routes/{id}/`
-                .replace('{id}', encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication tokenAuth required
-            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
-
-            // authentication cookieAuth required
-
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -23269,48 +23359,7 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this inbound route.
-         * @param {PatchedInboundRouteCreateRequest} [patchedInboundRouteCreateRequest] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailInboundRoutesPartialUpdate: async (id: number, patchedInboundRouteCreateRequest?: PatchedInboundRouteCreateRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('emailInboundRoutesPartialUpdate', 'id', id)
-            const localVarPath = `/api/email/inbound_routes/{id}/`
-                .replace('{id}', encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'PATCH', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication tokenAuth required
-            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
-
-            // authentication cookieAuth required
-
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-            localVarHeaderParameter['Accept'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(patchedInboundRouteCreateRequest, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} id A unique integer value identifying this inbound route.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -23348,7 +23397,7 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Look up a single message via Postal v3 legacy API using the server\'s own token.
+         * Show what happened to one message.
          * @param {string} messageId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -23782,82 +23831,6 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this email service.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailServicesDedicatedIpCreate: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('emailServicesDedicatedIpCreate', 'id', id)
-            const localVarPath = `/api/email/services/{id}/dedicated_ip/`
-                .replace('{id}', encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication tokenAuth required
-            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
-
-            // authentication cookieAuth required
-
-            localVarHeaderParameter['Accept'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this email service.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailServicesDedicatedIpDestroy: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'id' is not null or undefined
-            assertParamExists('emailServicesDedicatedIpDestroy', 'id', id)
-            const localVarPath = `/api/email/services/{id}/dedicated_ip/`
-                .replace('{id}', encodeURIComponent(String(id)));
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication tokenAuth required
-            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
-
-            // authentication cookieAuth required
-
-            localVarHeaderParameter['Accept'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
          * @param {number} servicePk 
          * @param {DomainAddRequest} domainAddRequest 
          * @param {*} [options] Override http request option.
@@ -23982,14 +23955,15 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * List recently observed messages for a customer\'s email service.  Postal v3 legacy API exposes per-message lookups only; phclient builds the list locally from webhook events. Each message_id is deduped, keeping the most recent event_type as the message status.
+         * List the messages an email service sent in the last 90 days, one row per recipient.
          * @param {number} servicePk 
          * @param {number} [page] Page number, starting at 1.
          * @param {number} [perPage] Page size, capped at 200; defaults to 50.
+         * @param {string} [recipient] Show only recipients whose address contains this text.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emailServicesMessagesRetrieve: async (servicePk: number, page?: number, perPage?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        emailServicesMessagesRetrieve: async (servicePk: number, page?: number, perPage?: number, recipient?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'servicePk' is not null or undefined
             assertParamExists('emailServicesMessagesRetrieve', 'servicePk', servicePk)
             const localVarPath = `/api/email/services/{service_pk}/messages/`
@@ -24016,6 +23990,10 @@ export const EmailApiAxiosParamCreator = function (configuration?: Configuration
 
             if (perPage !== undefined) {
                 localVarQueryParameter['per_page'] = perPage;
+            }
+
+            if (recipient !== undefined) {
+                localVarQueryParameter['recipient'] = recipient;
             }
 
             localVarHeaderParameter['Accept'] = 'application/json';
@@ -24788,19 +24766,18 @@ export const EmailApiFp = function(configuration?: Configuration) {
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} domainPk 
-         * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
+         * @param {number} id A unique integer value identifying this sending domain.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emailDomainsInboundRoutesCreate(domainPk: number, inboundRouteCreateRequest: InboundRouteCreateRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InboundRouteWriteResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailDomainsInboundRoutesCreate(domainPk, inboundRouteCreateRequest, options);
+        async emailDomainsDestroy(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emailDomainsDestroy(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailDomainsInboundRoutesCreate']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailDomainsDestroy']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} domainPk 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -24837,7 +24814,7 @@ export const EmailApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Create a new DKIM key. The old one signs mail until the new DNS record is verified.  With manual DNS, publish the returned `dkim_record` under the new `dkim_selector`, then call verify. Keep the record of `dkim_previous_selector` until `dkim_previous_retire_at`.
          * @param {number} id A unique integer value identifying this sending domain.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -24846,19 +24823,6 @@ export const EmailApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.emailDomainsRotateDkimCreate(id, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['EmailApi.emailDomainsRotateDkimCreate']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this sending domain.
-         * @param {ToggleInboundRequest} [toggleInboundRequest] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async emailDomainsToggleInboundCreate(id: number, toggleInboundRequest?: ToggleInboundRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<SendingDomain>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailDomainsToggleInboundCreate(id, toggleInboundRequest, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailDomainsToggleInboundCreate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -24874,31 +24838,7 @@ export const EmailApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async emailInboundRoutesCreate(inboundRouteCreateRequest: InboundRouteCreateRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InboundRouteWriteResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailInboundRoutesCreate(inboundRouteCreateRequest, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailInboundRoutesCreate']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this inbound route.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async emailInboundRoutesDestroy(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailInboundRoutesDestroy(id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailInboundRoutesDestroy']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -24910,20 +24850,7 @@ export const EmailApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this inbound route.
-         * @param {PatchedInboundRouteCreateRequest} [patchedInboundRouteCreateRequest] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async emailInboundRoutesPartialUpdate(id: number, patchedInboundRouteCreateRequest?: PatchedInboundRouteCreateRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InboundRouteWriteResponse>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailInboundRoutesPartialUpdate(id, patchedInboundRouteCreateRequest, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailInboundRoutesPartialUpdate']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} id A unique integer value identifying this inbound route.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -24935,12 +24862,12 @@ export const EmailApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Look up a single message via Postal v3 legacy API using the server\'s own token.
+         * Show what happened to one message.
          * @param {string} messageId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emailMessagesRetrieve(messageId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: any; }>> {
+        async emailMessagesRetrieve(messageId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmailMessageDetail>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.emailMessagesRetrieve(messageId, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['EmailApi.emailMessagesRetrieve']?.[localVarOperationServerIndex]?.url;
@@ -25071,30 +24998,6 @@ export const EmailApiFp = function(configuration?: Configuration) {
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this email service.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async emailServicesDedicatedIpCreate(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmailService>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailServicesDedicatedIpCreate(id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailServicesDedicatedIpCreate']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this email service.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async emailServicesDedicatedIpDestroy(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmailService>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailServicesDedicatedIpDestroy(id, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['EmailApi.emailServicesDedicatedIpDestroy']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
          * @param {number} servicePk 
          * @param {DomainAddRequest} domainAddRequest 
          * @param {*} [options] Override http request option.
@@ -25132,15 +25035,16 @@ export const EmailApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * List recently observed messages for a customer\'s email service.  Postal v3 legacy API exposes per-message lookups only; phclient builds the list locally from webhook events. Each message_id is deduped, keeping the most recent event_type as the message status.
+         * List the messages an email service sent in the last 90 days, one row per recipient.
          * @param {number} servicePk 
          * @param {number} [page] Page number, starting at 1.
          * @param {number} [perPage] Page size, capped at 200; defaults to 50.
+         * @param {string} [recipient] Show only recipients whose address contains this text.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async emailServicesMessagesRetrieve(servicePk: number, page?: number, perPage?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmailMessageList>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.emailServicesMessagesRetrieve(servicePk, page, perPage, options);
+        async emailServicesMessagesRetrieve(servicePk: number, page?: number, perPage?: number, recipient?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<EmailMessageList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.emailServicesMessagesRetrieve(servicePk, page, perPage, recipient, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['EmailApi.emailServicesMessagesRetrieve']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -25413,16 +25317,15 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} domainPk 
-         * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
+         * @param {number} id A unique integer value identifying this sending domain.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emailDomainsInboundRoutesCreate(domainPk: number, inboundRouteCreateRequest: InboundRouteCreateRequest, options?: RawAxiosRequestConfig): AxiosPromise<InboundRouteWriteResponse> {
-            return localVarFp.emailDomainsInboundRoutesCreate(domainPk, inboundRouteCreateRequest, options).then((request) => request(axios, basePath));
+        emailDomainsDestroy(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
+            return localVarFp.emailDomainsDestroy(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} domainPk 
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
@@ -25450,23 +25353,13 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.emailDomainsRetrieve(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Create a new DKIM key. The old one signs mail until the new DNS record is verified.  With manual DNS, publish the returned `dkim_record` under the new `dkim_selector`, then call verify. Keep the record of `dkim_previous_selector` until `dkim_previous_retire_at`.
          * @param {number} id A unique integer value identifying this sending domain.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         emailDomainsRotateDkimCreate(id: number, options?: RawAxiosRequestConfig): AxiosPromise<SendingDomain> {
             return localVarFp.emailDomainsRotateDkimCreate(id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this sending domain.
-         * @param {ToggleInboundRequest} [toggleInboundRequest] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailDomainsToggleInboundCreate(id: number, toggleInboundRequest?: ToggleInboundRequest, options?: RawAxiosRequestConfig): AxiosPromise<SendingDomain> {
-            return localVarFp.emailDomainsToggleInboundCreate(id, toggleInboundRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
@@ -25478,25 +25371,7 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.emailDomainsVerifyCreate(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailInboundRoutesCreate(inboundRouteCreateRequest: InboundRouteCreateRequest, options?: RawAxiosRequestConfig): AxiosPromise<InboundRouteWriteResponse> {
-            return localVarFp.emailInboundRoutesCreate(inboundRouteCreateRequest, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this inbound route.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailInboundRoutesDestroy(id: number, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.emailInboundRoutesDestroy(id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} [page] A page number within the paginated result set.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -25505,17 +25380,7 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.emailInboundRoutesList(page, options).then((request) => request(axios, basePath));
         },
         /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this inbound route.
-         * @param {PatchedInboundRouteCreateRequest} [patchedInboundRouteCreateRequest] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailInboundRoutesPartialUpdate(id: number, patchedInboundRouteCreateRequest?: PatchedInboundRouteCreateRequest, options?: RawAxiosRequestConfig): AxiosPromise<InboundRouteWriteResponse> {
-            return localVarFp.emailInboundRoutesPartialUpdate(id, patchedInboundRouteCreateRequest, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+         * Inbound mail is not offered. Routes saved earlier stay readable.
          * @param {number} id A unique integer value identifying this inbound route.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -25524,12 +25389,12 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.emailInboundRoutesRetrieve(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * Look up a single message via Postal v3 legacy API using the server\'s own token.
+         * Show what happened to one message.
          * @param {string} messageId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emailMessagesRetrieve(messageId: string, options?: RawAxiosRequestConfig): AxiosPromise<{ [key: string]: any; }> {
+        emailMessagesRetrieve(messageId: string, options?: RawAxiosRequestConfig): AxiosPromise<EmailMessageDetail> {
             return localVarFp.emailMessagesRetrieve(messageId, options).then((request) => request(axios, basePath));
         },
         /**
@@ -25627,24 +25492,6 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this email service.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailServicesDedicatedIpCreate(id: number, options?: RawAxiosRequestConfig): AxiosPromise<EmailService> {
-            return localVarFp.emailServicesDedicatedIpCreate(id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-         * @param {number} id A unique integer value identifying this email service.
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        emailServicesDedicatedIpDestroy(id: number, options?: RawAxiosRequestConfig): AxiosPromise<EmailService> {
-            return localVarFp.emailServicesDedicatedIpDestroy(id, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
          * @param {number} servicePk 
          * @param {DomainAddRequest} domainAddRequest 
          * @param {*} [options] Override http request option.
@@ -25673,15 +25520,16 @@ export const EmailApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.emailServicesList(page, options).then((request) => request(axios, basePath));
         },
         /**
-         * List recently observed messages for a customer\'s email service.  Postal v3 legacy API exposes per-message lookups only; phclient builds the list locally from webhook events. Each message_id is deduped, keeping the most recent event_type as the message status.
+         * List the messages an email service sent in the last 90 days, one row per recipient.
          * @param {number} servicePk 
          * @param {number} [page] Page number, starting at 1.
          * @param {number} [perPage] Page size, capped at 200; defaults to 50.
+         * @param {string} [recipient] Show only recipients whose address contains this text.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        emailServicesMessagesRetrieve(servicePk: number, page?: number, perPage?: number, options?: RawAxiosRequestConfig): AxiosPromise<EmailMessageList> {
-            return localVarFp.emailServicesMessagesRetrieve(servicePk, page, perPage, options).then((request) => request(axios, basePath));
+        emailServicesMessagesRetrieve(servicePk: number, page?: number, perPage?: number, recipient?: string, options?: RawAxiosRequestConfig): AxiosPromise<EmailMessageList> {
+            return localVarFp.emailServicesMessagesRetrieve(servicePk, page, perPage, recipient, options).then((request) => request(axios, basePath));
         },
         /**
          * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
@@ -25903,17 +25751,16 @@ export class EmailApi extends BaseAPI {
 
     /**
      * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {number} domainPk 
-     * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
+     * @param {number} id A unique integer value identifying this sending domain.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public emailDomainsInboundRoutesCreate(domainPk: number, inboundRouteCreateRequest: InboundRouteCreateRequest, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailDomainsInboundRoutesCreate(domainPk, inboundRouteCreateRequest, options).then((request) => request(this.axios, this.basePath));
+    public emailDomainsDestroy(id: number, options?: RawAxiosRequestConfig) {
+        return EmailApiFp(this.configuration).emailDomainsDestroy(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+     * Inbound mail is not offered. Routes saved earlier stay readable.
      * @param {number} domainPk 
      * @param {number} [page] A page number within the paginated result set.
      * @param {*} [options] Override http request option.
@@ -25944,24 +25791,13 @@ export class EmailApi extends BaseAPI {
     }
 
     /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+     * Create a new DKIM key. The old one signs mail until the new DNS record is verified.  With manual DNS, publish the returned `dkim_record` under the new `dkim_selector`, then call verify. Keep the record of `dkim_previous_selector` until `dkim_previous_retire_at`.
      * @param {number} id A unique integer value identifying this sending domain.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public emailDomainsRotateDkimCreate(id: number, options?: RawAxiosRequestConfig) {
         return EmailApiFp(this.configuration).emailDomainsRotateDkimCreate(id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {number} id A unique integer value identifying this sending domain.
-     * @param {ToggleInboundRequest} [toggleInboundRequest] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public emailDomainsToggleInboundCreate(id: number, toggleInboundRequest?: ToggleInboundRequest, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailDomainsToggleInboundCreate(id, toggleInboundRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -25975,27 +25811,7 @@ export class EmailApi extends BaseAPI {
     }
 
     /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {InboundRouteCreateRequest} inboundRouteCreateRequest 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public emailInboundRoutesCreate(inboundRouteCreateRequest: InboundRouteCreateRequest, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailInboundRoutesCreate(inboundRouteCreateRequest, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {number} id A unique integer value identifying this inbound route.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public emailInboundRoutesDestroy(id: number, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailInboundRoutesDestroy(id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+     * Inbound mail is not offered. Routes saved earlier stay readable.
      * @param {number} [page] A page number within the paginated result set.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -26005,18 +25821,7 @@ export class EmailApi extends BaseAPI {
     }
 
     /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {number} id A unique integer value identifying this inbound route.
-     * @param {PatchedInboundRouteCreateRequest} [patchedInboundRouteCreateRequest] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public emailInboundRoutesPartialUpdate(id: number, patchedInboundRouteCreateRequest?: PatchedInboundRouteCreateRequest, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailInboundRoutesPartialUpdate(id, patchedInboundRouteCreateRequest, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+     * Inbound mail is not offered. Routes saved earlier stay readable.
      * @param {number} id A unique integer value identifying this inbound route.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -26026,7 +25831,7 @@ export class EmailApi extends BaseAPI {
     }
 
     /**
-     * Look up a single message via Postal v3 legacy API using the server\'s own token.
+     * Show what happened to one message.
      * @param {string} messageId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -26140,26 +25945,6 @@ export class EmailApi extends BaseAPI {
 
     /**
      * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {number} id A unique integer value identifying this email service.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public emailServicesDedicatedIpCreate(id: number, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailServicesDedicatedIpCreate(id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-     * @param {number} id A unique integer value identifying this email service.
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public emailServicesDedicatedIpDestroy(id: number, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailServicesDedicatedIpDestroy(id, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
      * @param {number} servicePk 
      * @param {DomainAddRequest} domainAddRequest 
      * @param {*} [options] Override http request option.
@@ -26191,15 +25976,16 @@ export class EmailApi extends BaseAPI {
     }
 
     /**
-     * List recently observed messages for a customer\'s email service.  Postal v3 legacy API exposes per-message lookups only; phclient builds the list locally from webhook events. Each message_id is deduped, keeping the most recent event_type as the message status.
+     * List the messages an email service sent in the last 90 days, one row per recipient.
      * @param {number} servicePk 
      * @param {number} [page] Page number, starting at 1.
      * @param {number} [perPage] Page size, capped at 200; defaults to 50.
+     * @param {string} [recipient] Show only recipients whose address contains this text.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public emailServicesMessagesRetrieve(servicePk: number, page?: number, perPage?: number, options?: RawAxiosRequestConfig) {
-        return EmailApiFp(this.configuration).emailServicesMessagesRetrieve(servicePk, page, perPage, options).then((request) => request(this.axios, this.basePath));
+    public emailServicesMessagesRetrieve(servicePk: number, page?: number, perPage?: number, recipient?: string, options?: RawAxiosRequestConfig) {
+        return EmailApiFp(this.configuration).emailServicesMessagesRetrieve(servicePk, page, perPage, recipient, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -26428,6 +26214,45 @@ export const FreednsApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * Add a domain registered elsewhere. Set the returned nameservers at its registrar, or publish the TXT record first if the domain already has working DNS. We check every ten minutes and then create the zone. Repeat the call to read the same request again.
+         * @param {AddExternalDomainRequest} addExternalDomainRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        freednsDnsAddDomainCreate: async (addExternalDomainRequest: AddExternalDomainRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'addExternalDomainRequest' is not null or undefined
+            assertParamExists('freednsDnsAddDomainCreate', 'addExternalDomainRequest', addExternalDomainRequest)
+            const localVarPath = `/api/freedns/dns/add-domain/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(addExternalDomainRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * Add or edit a DNS record. To edit an existing record, include the \'line\' field with its line number. Required type-specific fields depend on \'type\': A/AAAA → address; CNAME → cname; MX → preference, exchange; SRV → priority, weight, port, target; TXT → txtdata, unencoded; TYPE257 (CAA) → flag, tag, value.
          * @param {string} domain Domain name or PK.
          * @param {string} source \&#39;internal\&#39; or \&#39;external\&#39;.
@@ -26573,6 +26398,40 @@ export const FreednsApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * List the domains registered elsewhere that you added, with the nameservers each one needs.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        freednsDnsExternalDomainsList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/freedns/dns/external-domains/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * List all domains with active FreeDNS for the authenticated user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -26654,6 +26513,45 @@ export const FreednsApiAxiosParamCreator = function (configuration?: Configurati
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * Remove a domain you added, with its DNS zone, or cancel its request.
+         * @param {RemoveExternalDomainRequest} removeExternalDomainRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        freednsDnsRemoveDomainCreate: async (removeExternalDomainRequest: RemoveExternalDomainRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'removeExternalDomainRequest' is not null or undefined
+            assertParamExists('freednsDnsRemoveDomainCreate', 'removeExternalDomainRequest', removeExternalDomainRequest)
+            const localVarPath = `/api/freedns/dns/remove-domain/`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication tokenAuth required
+            await setApiKeyToObject(localVarHeaderParameter, "Authorization", configuration)
+
+            // authentication cookieAuth required
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(removeExternalDomainRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -26673,6 +26571,18 @@ export const FreednsApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.freednsDnsActivateCreate(activateFreeDNSRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['FreednsApi.freednsDnsActivateCreate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * Add a domain registered elsewhere. Set the returned nameservers at its registrar, or publish the TXT record first if the domain already has working DNS. We check every ten minutes and then create the zone. Repeat the call to read the same request again.
+         * @param {AddExternalDomainRequest} addExternalDomainRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async freednsDnsAddDomainCreate(addExternalDomainRequest: AddExternalDomainRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ExternalDomain>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.freednsDnsAddDomainCreate(addExternalDomainRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FreednsApi.freednsDnsAddDomainCreate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -26716,6 +26626,17 @@ export const FreednsApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * List the domains registered elsewhere that you added, with the nameservers each one needs.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async freednsDnsExternalDomainsList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<ExternalDomain>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.freednsDnsExternalDomainsList(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FreednsApi.freednsDnsExternalDomainsList']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * List all domains with active FreeDNS for the authenticated user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -26739,6 +26660,18 @@ export const FreednsApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['FreednsApi.freednsDnsRecordsList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * Remove a domain you added, with its DNS zone, or cancel its request.
+         * @param {RemoveExternalDomainRequest} removeExternalDomainRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async freednsDnsRemoveDomainCreate(removeExternalDomainRequest: RemoveExternalDomainRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<RemoveExternalDomainResponse>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.freednsDnsRemoveDomainCreate(removeExternalDomainRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['FreednsApi.freednsDnsRemoveDomainCreate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -26756,6 +26689,15 @@ export const FreednsApiFactory = function (configuration?: Configuration, basePa
          */
         freednsDnsActivateCreate(activateFreeDNSRequest: ActivateFreeDNSRequest, options?: RawAxiosRequestConfig): AxiosPromise<ActivateFreeDNSResponse> {
             return localVarFp.freednsDnsActivateCreate(activateFreeDNSRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * Add a domain registered elsewhere. Set the returned nameservers at its registrar, or publish the TXT record first if the domain already has working DNS. We check every ten minutes and then create the zone. Repeat the call to read the same request again.
+         * @param {AddExternalDomainRequest} addExternalDomainRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        freednsDnsAddDomainCreate(addExternalDomainRequest: AddExternalDomainRequest, options?: RawAxiosRequestConfig): AxiosPromise<ExternalDomain> {
+            return localVarFp.freednsDnsAddDomainCreate(addExternalDomainRequest, options).then((request) => request(axios, basePath));
         },
         /**
          * Add or edit a DNS record. To edit an existing record, include the \'line\' field with its line number. Required type-specific fields depend on \'type\': A/AAAA → address; CNAME → cname; MX → preference, exchange; SRV → priority, weight, port, target; TXT → txtdata, unencoded; TYPE257 (CAA) → flag, tag, value.
@@ -26789,6 +26731,14 @@ export const FreednsApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.freednsDnsDeleteRecordCreate(domain, source, deleteRecordRequest, options).then((request) => request(axios, basePath));
         },
         /**
+         * List the domains registered elsewhere that you added, with the nameservers each one needs.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        freednsDnsExternalDomainsList(options?: RawAxiosRequestConfig): AxiosPromise<Array<ExternalDomain>> {
+            return localVarFp.freednsDnsExternalDomainsList(options).then((request) => request(axios, basePath));
+        },
+        /**
          * List all domains with active FreeDNS for the authenticated user.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -26806,6 +26756,15 @@ export const FreednsApiFactory = function (configuration?: Configuration, basePa
         freednsDnsRecordsList(domain: string, source: string, options?: RawAxiosRequestConfig): AxiosPromise<Array<DNSRecord>> {
             return localVarFp.freednsDnsRecordsList(domain, source, options).then((request) => request(axios, basePath));
         },
+        /**
+         * Remove a domain you added, with its DNS zone, or cancel its request.
+         * @param {RemoveExternalDomainRequest} removeExternalDomainRequest 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        freednsDnsRemoveDomainCreate(removeExternalDomainRequest: RemoveExternalDomainRequest, options?: RawAxiosRequestConfig): AxiosPromise<RemoveExternalDomainResponse> {
+            return localVarFp.freednsDnsRemoveDomainCreate(removeExternalDomainRequest, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -26821,6 +26780,16 @@ export class FreednsApi extends BaseAPI {
      */
     public freednsDnsActivateCreate(activateFreeDNSRequest: ActivateFreeDNSRequest, options?: RawAxiosRequestConfig) {
         return FreednsApiFp(this.configuration).freednsDnsActivateCreate(activateFreeDNSRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Add a domain registered elsewhere. Set the returned nameservers at its registrar, or publish the TXT record first if the domain already has working DNS. We check every ten minutes and then create the zone. Repeat the call to read the same request again.
+     * @param {AddExternalDomainRequest} addExternalDomainRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public freednsDnsAddDomainCreate(addExternalDomainRequest: AddExternalDomainRequest, options?: RawAxiosRequestConfig) {
+        return FreednsApiFp(this.configuration).freednsDnsAddDomainCreate(addExternalDomainRequest, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -26858,6 +26827,15 @@ export class FreednsApi extends BaseAPI {
     }
 
     /**
+     * List the domains registered elsewhere that you added, with the nameservers each one needs.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public freednsDnsExternalDomainsList(options?: RawAxiosRequestConfig) {
+        return FreednsApiFp(this.configuration).freednsDnsExternalDomainsList(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * List all domains with active FreeDNS for the authenticated user.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -26875,6 +26853,16 @@ export class FreednsApi extends BaseAPI {
      */
     public freednsDnsRecordsList(domain: string, source: string, options?: RawAxiosRequestConfig) {
         return FreednsApiFp(this.configuration).freednsDnsRecordsList(domain, source, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * Remove a domain you added, with its DNS zone, or cancel its request.
+     * @param {RemoveExternalDomainRequest} removeExternalDomainRequest 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public freednsDnsRemoveDomainCreate(removeExternalDomainRequest: RemoveExternalDomainRequest, options?: RawAxiosRequestConfig) {
+        return FreednsApiFp(this.configuration).freednsDnsRemoveDomainCreate(removeExternalDomainRequest, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

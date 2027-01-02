@@ -9,17 +9,13 @@ All URIs are relative to *https://www.pidginhost.com*
 |[**emailApiCredentialsList**](#emailapicredentialslist) | **GET** /api/email/api_credentials/ | |
 |[**emailApiCredentialsRetrieve**](#emailapicredentialsretrieve) | **GET** /api/email/api_credentials/{id}/ | |
 |[**emailDomainsCreate**](#emaildomainscreate) | **POST** /api/email/domains/ | |
-|[**emailDomainsInboundRoutesCreate**](#emaildomainsinboundroutescreate) | **POST** /api/email/domains/{domain_pk}/inbound_routes/ | |
+|[**emailDomainsDestroy**](#emaildomainsdestroy) | **DELETE** /api/email/domains/{id}/ | |
 |[**emailDomainsInboundRoutesList**](#emaildomainsinboundrouteslist) | **GET** /api/email/domains/{domain_pk}/inbound_routes/ | |
 |[**emailDomainsList**](#emaildomainslist) | **GET** /api/email/domains/ | |
 |[**emailDomainsRetrieve**](#emaildomainsretrieve) | **GET** /api/email/domains/{id}/ | |
 |[**emailDomainsRotateDkimCreate**](#emaildomainsrotatedkimcreate) | **POST** /api/email/domains/{id}/rotate_dkim/ | |
-|[**emailDomainsToggleInboundCreate**](#emaildomainstoggleinboundcreate) | **POST** /api/email/domains/{id}/toggle_inbound/ | |
 |[**emailDomainsVerifyCreate**](#emaildomainsverifycreate) | **POST** /api/email/domains/{id}/verify/ | |
-|[**emailInboundRoutesCreate**](#emailinboundroutescreate) | **POST** /api/email/inbound_routes/ | |
-|[**emailInboundRoutesDestroy**](#emailinboundroutesdestroy) | **DELETE** /api/email/inbound_routes/{id}/ | |
 |[**emailInboundRoutesList**](#emailinboundrouteslist) | **GET** /api/email/inbound_routes/ | |
-|[**emailInboundRoutesPartialUpdate**](#emailinboundroutespartialupdate) | **PATCH** /api/email/inbound_routes/{id}/ | |
 |[**emailInboundRoutesRetrieve**](#emailinboundroutesretrieve) | **GET** /api/email/inbound_routes/{id}/ | |
 |[**emailMessagesRetrieve**](#emailmessagesretrieve) | **GET** /api/email/messages/{message_id}/ | |
 |[**emailSandboxAddressesCreate**](#emailsandboxaddressescreate) | **POST** /api/email/sandbox_addresses/ | |
@@ -32,8 +28,6 @@ All URIs are relative to *https://www.pidginhost.com*
 |[**emailServicesCancelCreate**](#emailservicescancelcreate) | **POST** /api/email/services/{id}/cancel/ | |
 |[**emailServicesChangeTierPartialUpdate**](#emailserviceschangetierpartialupdate) | **PATCH** /api/email/services/{id}/change_tier/ | |
 |[**emailServicesCreate**](#emailservicescreate) | **POST** /api/email/services/ | |
-|[**emailServicesDedicatedIpCreate**](#emailservicesdedicatedipcreate) | **POST** /api/email/services/{id}/dedicated_ip/ | |
-|[**emailServicesDedicatedIpDestroy**](#emailservicesdedicatedipdestroy) | **DELETE** /api/email/services/{id}/dedicated_ip/ | |
 |[**emailServicesDomainsCreate**](#emailservicesdomainscreate) | **POST** /api/email/services/{service_pk}/domains/ | |
 |[**emailServicesDomainsList**](#emailservicesdomainslist) | **GET** /api/email/services/{service_pk}/domains/ | |
 |[**emailServicesList**](#emailserviceslist) | **GET** /api/email/services/ | |
@@ -313,8 +307,8 @@ const { status, data } = await apiInstance.emailDomainsCreate(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **emailDomainsInboundRoutesCreate**
-> InboundRouteWriteResponse emailDomainsInboundRoutesCreate(inboundRouteCreateRequest)
+# **emailDomainsDestroy**
+> emailDomainsDestroy()
 
 Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
 
@@ -323,19 +317,16 @@ Intersect the beta gate and IAM with the configured API permissions.  Keeping th
 ```typescript
 import {
     EmailApi,
-    Configuration,
-    InboundRouteCreateRequest
+    Configuration
 } from '@pidginhost/sdk';
 
 const configuration = new Configuration();
 const apiInstance = new EmailApi(configuration);
 
-let domainPk: number; // (default to undefined)
-let inboundRouteCreateRequest: InboundRouteCreateRequest; //
+let id: number; //A unique integer value identifying this sending domain. (default to undefined)
 
-const { status, data } = await apiInstance.emailDomainsInboundRoutesCreate(
-    domainPk,
-    inboundRouteCreateRequest
+const { status, data } = await apiInstance.emailDomainsDestroy(
+    id
 );
 ```
 
@@ -343,13 +334,12 @@ const { status, data } = await apiInstance.emailDomainsInboundRoutesCreate(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **inboundRouteCreateRequest** | **InboundRouteCreateRequest**|  | |
-| **domainPk** | [**number**] |  | defaults to undefined|
+| **id** | [**number**] | A unique integer value identifying this sending domain. | defaults to undefined|
 
 
 ### Return type
 
-**InboundRouteWriteResponse**
+void (empty response body)
 
 ### Authorization
 
@@ -357,21 +347,21 @@ const { status, data } = await apiInstance.emailDomainsInboundRoutesCreate(
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
 
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**201** |  |  -  |
+|**204** | No response body |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **emailDomainsInboundRoutesList**
 > PaginatedInboundRouteList emailDomainsInboundRoutesList()
 
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+Inbound mail is not offered. Routes saved earlier stay readable.
 
 ### Example
 
@@ -527,7 +517,7 @@ const { status, data } = await apiInstance.emailDomainsRetrieve(
 # **emailDomainsRotateDkimCreate**
 > SendingDomain emailDomainsRotateDkimCreate()
 
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+Create a new DKIM key. The old one signs mail until the new DNS record is verified.  With manual DNS, publish the returned `dkim_record` under the new `dkim_selector`, then call verify. Keep the record of `dkim_previous_selector` until `dkim_previous_retire_at`.
 
 ### Example
 
@@ -565,61 +555,6 @@ const { status, data } = await apiInstance.emailDomainsRotateDkimCreate(
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** |  |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **emailDomainsToggleInboundCreate**
-> SendingDomain emailDomainsToggleInboundCreate()
-
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-
-### Example
-
-```typescript
-import {
-    EmailApi,
-    Configuration,
-    ToggleInboundRequest
-} from '@pidginhost/sdk';
-
-const configuration = new Configuration();
-const apiInstance = new EmailApi(configuration);
-
-let id: number; //A unique integer value identifying this sending domain. (default to undefined)
-let toggleInboundRequest: ToggleInboundRequest; // (optional)
-
-const { status, data } = await apiInstance.emailDomainsToggleInboundCreate(
-    id,
-    toggleInboundRequest
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **toggleInboundRequest** | **ToggleInboundRequest**|  | |
-| **id** | [**number**] | A unique integer value identifying this sending domain. | defaults to undefined|
-
-
-### Return type
-
-**SendingDomain**
-
-### Authorization
-
-[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
-
-### HTTP request headers
-
- - **Content-Type**: application/json
  - **Accept**: application/json
 
 
@@ -681,113 +616,10 @@ const { status, data } = await apiInstance.emailDomainsVerifyCreate(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **emailInboundRoutesCreate**
-> InboundRouteWriteResponse emailInboundRoutesCreate(inboundRouteCreateRequest)
-
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-
-### Example
-
-```typescript
-import {
-    EmailApi,
-    Configuration,
-    InboundRouteCreateRequest
-} from '@pidginhost/sdk';
-
-const configuration = new Configuration();
-const apiInstance = new EmailApi(configuration);
-
-let inboundRouteCreateRequest: InboundRouteCreateRequest; //
-
-const { status, data } = await apiInstance.emailInboundRoutesCreate(
-    inboundRouteCreateRequest
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **inboundRouteCreateRequest** | **InboundRouteCreateRequest**|  | |
-
-
-### Return type
-
-**InboundRouteWriteResponse**
-
-### Authorization
-
-[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**201** |  |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **emailInboundRoutesDestroy**
-> emailInboundRoutesDestroy()
-
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-
-### Example
-
-```typescript
-import {
-    EmailApi,
-    Configuration
-} from '@pidginhost/sdk';
-
-const configuration = new Configuration();
-const apiInstance = new EmailApi(configuration);
-
-let id: number; //A unique integer value identifying this inbound route. (default to undefined)
-
-const { status, data } = await apiInstance.emailInboundRoutesDestroy(
-    id
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **id** | [**number**] | A unique integer value identifying this inbound route. | defaults to undefined|
-
-
-### Return type
-
-void (empty response body)
-
-### Authorization
-
-[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: Not defined
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**204** | No response body |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
 # **emailInboundRoutesList**
 > PaginatedInboundRouteList emailInboundRoutesList()
 
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+Inbound mail is not offered. Routes saved earlier stay readable.
 
 ### Example
 
@@ -835,65 +667,10 @@ const { status, data } = await apiInstance.emailInboundRoutesList(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **emailInboundRoutesPartialUpdate**
-> InboundRouteWriteResponse emailInboundRoutesPartialUpdate()
-
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-
-### Example
-
-```typescript
-import {
-    EmailApi,
-    Configuration,
-    PatchedInboundRouteCreateRequest
-} from '@pidginhost/sdk';
-
-const configuration = new Configuration();
-const apiInstance = new EmailApi(configuration);
-
-let id: number; //A unique integer value identifying this inbound route. (default to undefined)
-let patchedInboundRouteCreateRequest: PatchedInboundRouteCreateRequest; // (optional)
-
-const { status, data } = await apiInstance.emailInboundRoutesPartialUpdate(
-    id,
-    patchedInboundRouteCreateRequest
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **patchedInboundRouteCreateRequest** | **PatchedInboundRouteCreateRequest**|  | |
-| **id** | [**number**] | A unique integer value identifying this inbound route. | defaults to undefined|
-
-
-### Return type
-
-**InboundRouteWriteResponse**
-
-### Authorization
-
-[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** |  |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
 # **emailInboundRoutesRetrieve**
 > InboundRoute emailInboundRoutesRetrieve()
 
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
+Inbound mail is not offered. Routes saved earlier stay readable.
 
 ### Example
 
@@ -942,9 +719,9 @@ const { status, data } = await apiInstance.emailInboundRoutesRetrieve(
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **emailMessagesRetrieve**
-> { [key: string]: any; } emailMessagesRetrieve()
+> EmailMessageDetail emailMessagesRetrieve()
 
-Look up a single message via Postal v3 legacy API using the server\'s own token.
+Show what happened to one message.
 
 ### Example
 
@@ -973,7 +750,7 @@ const { status, data } = await apiInstance.emailMessagesRetrieve(
 
 ### Return type
 
-**{ [key: string]: any; }**
+**EmailMessageDetail**
 
 ### Authorization
 
@@ -1245,6 +1022,7 @@ const { status, data } = await apiInstance.emailSendCreate(
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** |  |  -  |
+|**503** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -1515,108 +1293,6 @@ const { status, data } = await apiInstance.emailServicesCreate(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **emailServicesDedicatedIpCreate**
-> EmailService emailServicesDedicatedIpCreate()
-
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-
-### Example
-
-```typescript
-import {
-    EmailApi,
-    Configuration
-} from '@pidginhost/sdk';
-
-const configuration = new Configuration();
-const apiInstance = new EmailApi(configuration);
-
-let id: number; //A unique integer value identifying this email service. (default to undefined)
-
-const { status, data } = await apiInstance.emailServicesDedicatedIpCreate(
-    id
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **id** | [**number**] | A unique integer value identifying this email service. | defaults to undefined|
-
-
-### Return type
-
-**EmailService**
-
-### Authorization
-
-[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** |  |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **emailServicesDedicatedIpDestroy**
-> EmailService emailServicesDedicatedIpDestroy()
-
-Intersect the beta gate and IAM with the configured API permissions.  Keeping the gate additive preserves authentication, custom-token scope, and OAuth scope checks when the customer-facing feature flag is open. Per-action permission overrides (the staff-only restore action) remain in the same intersection.
-
-### Example
-
-```typescript
-import {
-    EmailApi,
-    Configuration
-} from '@pidginhost/sdk';
-
-const configuration = new Configuration();
-const apiInstance = new EmailApi(configuration);
-
-let id: number; //A unique integer value identifying this email service. (default to undefined)
-
-const { status, data } = await apiInstance.emailServicesDedicatedIpDestroy(
-    id
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **id** | [**number**] | A unique integer value identifying this email service. | defaults to undefined|
-
-
-### Return type
-
-**EmailService**
-
-### Authorization
-
-[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** |  |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
 # **emailServicesDomainsCreate**
 > SendingDomain emailServicesDomainsCreate(domainAddRequest)
 
@@ -1780,7 +1456,7 @@ const { status, data } = await apiInstance.emailServicesList(
 # **emailServicesMessagesRetrieve**
 > EmailMessageList emailServicesMessagesRetrieve()
 
-List recently observed messages for a customer\'s email service.  Postal v3 legacy API exposes per-message lookups only; phclient builds the list locally from webhook events. Each message_id is deduped, keeping the most recent event_type as the message status.
+List the messages an email service sent in the last 90 days, one row per recipient.
 
 ### Example
 
@@ -1796,11 +1472,13 @@ const apiInstance = new EmailApi(configuration);
 let servicePk: number; // (default to undefined)
 let page: number; //Page number, starting at 1. (optional) (default to undefined)
 let perPage: number; //Page size, capped at 200; defaults to 50. (optional) (default to undefined)
+let recipient: string; //Show only recipients whose address contains this text. (optional) (default to undefined)
 
 const { status, data } = await apiInstance.emailServicesMessagesRetrieve(
     servicePk,
     page,
-    perPage
+    perPage,
+    recipient
 );
 ```
 
@@ -1811,6 +1489,7 @@ const { status, data } = await apiInstance.emailServicesMessagesRetrieve(
 | **servicePk** | [**number**] |  | defaults to undefined|
 | **page** | [**number**] | Page number, starting at 1. | (optional) defaults to undefined|
 | **perPage** | [**number**] | Page size, capped at 200; defaults to 50. | (optional) defaults to undefined|
+| **recipient** | [**string**] | Show only recipients whose address contains this text. | (optional) defaults to undefined|
 
 
 ### Return type

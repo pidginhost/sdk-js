@@ -5,11 +5,14 @@ All URIs are relative to *https://www.pidginhost.com*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**freednsDnsActivateCreate**](#freednsdnsactivatecreate) | **POST** /api/freedns/dns/activate/ | |
+|[**freednsDnsAddDomainCreate**](#freednsdnsadddomaincreate) | **POST** /api/freedns/dns/add-domain/ | |
 |[**freednsDnsAddRecordCreate**](#freednsdnsaddrecordcreate) | **POST** /api/freedns/dns/add-record/ | |
 |[**freednsDnsDeactivateCreate**](#freednsdnsdeactivatecreate) | **POST** /api/freedns/dns/deactivate/ | |
 |[**freednsDnsDeleteRecordCreate**](#freednsdnsdeleterecordcreate) | **POST** /api/freedns/dns/delete-record/ | |
+|[**freednsDnsExternalDomainsList**](#freednsdnsexternaldomainslist) | **GET** /api/freedns/dns/external-domains/ | |
 |[**freednsDnsList**](#freednsdnslist) | **GET** /api/freedns/dns/ | |
 |[**freednsDnsRecordsList**](#freednsdnsrecordslist) | **GET** /api/freedns/dns/records/ | |
+|[**freednsDnsRemoveDomainCreate**](#freednsdnsremovedomaincreate) | **POST** /api/freedns/dns/remove-domain/ | |
 
 # **freednsDnsActivateCreate**
 > ActivateFreeDNSResponse freednsDnsActivateCreate(activateFreeDNSRequest)
@@ -45,6 +48,58 @@ const { status, data } = await apiInstance.freednsDnsActivateCreate(
 ### Return type
 
 **ActivateFreeDNSResponse**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **freednsDnsAddDomainCreate**
+> ExternalDomain freednsDnsAddDomainCreate(addExternalDomainRequest)
+
+Add a domain registered elsewhere. Set the returned nameservers at its registrar, or publish the TXT record first if the domain already has working DNS. We check every ten minutes and then create the zone. Repeat the call to read the same request again.
+
+### Example
+
+```typescript
+import {
+    FreednsApi,
+    Configuration,
+    AddExternalDomainRequest
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new FreednsApi(configuration);
+
+let addExternalDomainRequest: AddExternalDomainRequest; //
+
+const { status, data } = await apiInstance.freednsDnsAddDomainCreate(
+    addExternalDomainRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **addExternalDomainRequest** | **AddExternalDomainRequest**|  | |
+
+
+### Return type
+
+**ExternalDomain**
 
 ### Authorization
 
@@ -232,6 +287,50 @@ const { status, data } = await apiInstance.freednsDnsDeleteRecordCreate(
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **freednsDnsExternalDomainsList**
+> Array<ExternalDomain> freednsDnsExternalDomainsList()
+
+List the domains registered elsewhere that you added, with the nameservers each one needs.
+
+### Example
+
+```typescript
+import {
+    FreednsApi,
+    Configuration
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new FreednsApi(configuration);
+
+const { status, data } = await apiInstance.freednsDnsExternalDomainsList();
+```
+
+### Parameters
+This endpoint does not have any parameters.
+
+
+### Return type
+
+**Array<ExternalDomain>**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **freednsDnsList**
 > Array<FreeDNSDomain> freednsDnsList()
 
@@ -320,6 +419,58 @@ const { status, data } = await apiInstance.freednsDnsRecordsList(
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **freednsDnsRemoveDomainCreate**
+> RemoveExternalDomainResponse freednsDnsRemoveDomainCreate(removeExternalDomainRequest)
+
+Remove a domain you added, with its DNS zone, or cancel its request.
+
+### Example
+
+```typescript
+import {
+    FreednsApi,
+    Configuration,
+    RemoveExternalDomainRequest
+} from '@pidginhost/sdk';
+
+const configuration = new Configuration();
+const apiInstance = new FreednsApi(configuration);
+
+let removeExternalDomainRequest: RemoveExternalDomainRequest; //
+
+const { status, data } = await apiInstance.freednsDnsRemoveDomainCreate(
+    removeExternalDomainRequest
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **removeExternalDomainRequest** | **RemoveExternalDomainRequest**|  | |
+
+
+### Return type
+
+**RemoveExternalDomainResponse**
+
+### Authorization
+
+[tokenAuth](../README.md#tokenAuth), [cookieAuth](../README.md#cookieAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 

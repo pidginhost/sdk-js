@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **string** |  | [default to undefined]
 **content_type** | **string** |  | [default to undefined]
-**data** | **string** |  | [default to undefined]
+**data** | **string** | The file, encoded in base64. | [default to undefined]
 
 ## Example
 
